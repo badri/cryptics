@@ -1,3 +1,48 @@
+# Cryptic crossword solver and setter
+
+A web app for solving and setting cryptic crosswords, in `crossword/` (Python 3.11+). It is built on the word lists, indicators and test clues of Robin Deits' original clue solver, which is still here, unchanged, in `pycryptics/`.
+
+## Run it
+
+	pip install -e .
+	python -m crossword build-data    # once: downloads WordNet and CMUdict, about 30 seconds
+	python -m crossword serve         # then open http://localhost:8080
+
+One clue from the command line:
+
+	python -m crossword solve "Spin broken shingle (7) e......"
+
+## What it does
+
+**Solve.** Open a `.puz` or `.ipuz` file, or copy a printed puzzle by drawing the blocks and pasting the clues. For any clue, ask for answers with their wordplay explained, or have your own answer explained. "Solve whole grid" combines every clue with the crossing letters. Letters you typed are kept; the solver's are pencilled in blue, or orange italics when it is guessing.
+
+**Set.** Start from a symmetrical pattern or draw one, type the words you want, and autofill the rest. For each answer it offers definitions and wordplay ideas, and "Test this clue" shows whether the solver can crack your clue and how it reads it.
+
+## How it works
+
+| File | Role |
+| --- | --- |
+| `build_data.py` | compiles the word lists into `data/lexicon.pickle` |
+| `lexicon.py` | meanings, indicators, abbreviations, homophones |
+| `engine.py` | asks of each plausible answer: can these clue words produce these letters? |
+| `gridsolve.py` | belief propagation between crossing answers, then local repair |
+| `fill.py`, `setter.py` | autofill and wordplay ideas |
+| `server.py`, `web/` | JSON API and interface; the server only listens on this computer |
+
+`engine.solve(clue, suggestions=[...])` accepts extra answers from any source and checks them like its own.
+
+## Tests
+
+	python -m pytest tests          # quick
+	python -m tests.benchmark       # accuracy on the clue files, about a minute
+	python -m tests.solve_sample    # solves the sample puzzle from an empty grid
+
+To teach it more vocabulary, edit `indicators/extra` and `indicators/abbreviations_extra`. Run `build-data` again after changing abbreviations.
+
+---
+
+# The original solver (Python 2.7)
+
 # Introduction
 This is a general cryptic crossword clue solver, written in Python
 

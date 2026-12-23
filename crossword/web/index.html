@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cryptic crossword</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="modes" role="group" aria-label="Mode">
+    <button id="mode-solve" aria-pressed="true">Solve</button>
+    <button id="mode-set" aria-pressed="false">Set</button>
+  </div>
+  <input id="title" aria-label="Puzzle title" placeholder="Untitled puzzle" autocomplete="off">
+  <div class="files">
+    <button id="new">New</button>
+    <button id="open">Open</button>
+    <button id="sample">Sample</button>
+    <button id="save-ipuz">Save</button>
+    <button id="save-puz">Export .puz</button>
+    <input type="file" id="file" accept=".puz,.ipuz,.json" hidden>
+  </div>
+</header>
+
+<main>
+  <section class="board" aria-label="Grid">
+    <div id="current" class="current"></div>
+    <div id="grid-wrap">
+      <div id="grid"></div>
+      <input id="keys" aria-label="Grid letters" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false">
+    </div>
+    <div class="tools solve-only">
+      <button id="solve-grid" class="primary">Solve whole grid</button>
+      <button id="check-letters">Check letters</button>
+      <button id="clear-pencil">Clear pencilled</button>
+      <button id="clear-all">Clear all</button>
+    </div>
+    <div class="tools set-only">
+      <button id="autofill" class="primary">Autofill</button>
+      <button id="clear-fill">Clear autofill</button>
+      <button id="blocks" aria-pressed="false">Edit blocks</button>
+      <label class="check"><input type="checkbox" id="symmetry" checked> Symmetrical</label>
+      <label class="level">Words
+        <select id="level">
+          <option value="0.75">Everyday</option>
+          <option value="0.6" selected>Familiar</option>
+          <option value="0.4">Wider</option>
+          <option value="0">Anything</option>
+        </select>
+      </label>
+    </div>
+    <p id="status" role="status"></p>
+    <ul id="issues" class="set-only"></ul>
+  </section>
+
+  <section class="clues" aria-label="Clues">
+    <div class="clue-tools"><button id="paste">Paste clues</button></div>
+    <h2>Across</h2><ol id="across"></ol>
+    <h2>Down</h2><ol id="down"></ol>
+  </section>
+
+  <section class="helper" aria-label="Help with this clue" id="helper"></section>
+</main>
+
+<dialog id="new-dialog">
+  <form method="dialog">
+    <h2>New puzzle</h2>
+    <label>Size <select id="new-size">
+      <option>9</option><option>11</option><option>13</option><option selected>15</option><option>17</option><option>21</option>
+    </select></label>
+    <fieldset>
+      <label><input type="radio" name="kind" value="template" checked> Ready-made pattern of blocks</label>
+      <label><input type="radio" name="kind" value="blank"> Empty grid, to copy a printed puzzle</label>
+    </fieldset>
+    <p class="warn">This replaces the puzzle on screen. Save it first if you want to keep it.</p>
+    <menu><button value="cancel">Cancel</button><button value="ok" class="primary">Create puzzle</button></menu>
+  </form>
+</dialog>
+
+<dialog id="paste-dialog">
+  <form method="dialog">
+    <h2>Paste clues</h2>
+    <p>One clue per line, starting with its number, under the headings Across and Down.</p>
+    <textarea id="paste-text" rows="14" placeholder="Across
+1 Spin broken shingle (7)
+5 Returning regal drink (5)
+Down
+2 Attractive female engraving (8)"></textarea>
+    <menu><button value="cancel">Cancel</button><button value="ok" class="primary">Add clues</button></menu>
+  </form>
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>

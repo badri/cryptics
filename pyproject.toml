@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cryptic-crossword"
+version = "0.1.0"
+description = "Cryptic crossword solver and setter"
+requires-python = ">=3.11"
+dependencies = ["numpy", "puzpy"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[tool.setuptools]
+packages = ["crossword"]
+
+[tool.setuptools.package-data]
+crossword = ["web/*"]

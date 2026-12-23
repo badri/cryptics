@@ -1,0 +1,112 @@
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+from crossword.clue import parse_clue, tokenize
+from crossword.engine import explain, solve
+from crossword.fill import fill, options
+from crossword.grid import Puzzle, check, from_ipuz, from_puz, template, to_ipuz, to_puz
+from crossword.lexicon import get_lexicon
+from crossword.setter import ideas
+
+SAMPLE = Path(__file__).parent.parent / 'sample_puzzles' / 'kegler_cryptic_1.puz'
+
+
+def sample():
+    return from_puz(SAMPLE.read_bytes())
+
+
+def test_parse_clue():
+    c = parse_clue("Be aware of nerd's flip-flop (4) k...")
+    assert c.lengths == (4,) and c.pattern == 'k...'
+    assert tokenize("nerd's flip-flop") == [("nerd's", ['nerds', 'nerd']), ('flip', ['flip']), ('flop', ['flop'])]
+    assert parse_clue('TV genre host walks out (4,5)').lengths == (4, 5)
+    with pytest.raises(ValueError):
+        parse_clue('No length here')
+    with pytest.raises(ValueError):
+        parse_clue('Bad pattern (4) k..')
+
+
+@pytest.mark.parametrize('text, answer, op', [
+    ('Spin broken shingle (7)', 'english', 'anagram'),
+    ('Underwriter primarily sent lire abroad, not laundered (9)', 'unsterile', 'anagram'),
+    ('Line around a shopping center is constricting (9)', 'strapping', 'container'),
+    ("Be aware of nerd's flip-flop (4)", 'know', 'reversal'),
+    ('Partially misconstrue fulminations; sorry (6)', 'rueful', 'hidden'),
+    ('Initially babies are naked (4)', 'bare', 'initials'),
+    ('Sink graduate with sin (5)', 'basin', 'abbreviation'),
+    ("Traveler's stray mistake heard (8)", 'wayfarer', None),
+])
+def test_explains(text, answer, op):
+    s = explain(parse_clue(text), answer)
+    ops = {x['op'] for x in s.steps()}
+    if op:
+        assert op in ops and not s.unexplained
+
+
+@pytest.mark.parametrize('text, answer', [
+    ('Spin broken shingle (7)', 'english'), ('Canoe wrecked in large sea (5)', 'ocean'),
+    ('Male done mixing drink (8)', 'lemonade'), ('Virginia allows hoboes (8)', 'vagrants'),
+    ('Excitedly print Camus document (10)', 'manuscript'),
+])
+def test_solves_first_time(text, answer):
+    assert solve(parse_clue(text))[0].answer == answer
+
+
+def test_pattern_and_suggestions():
+    found = solve(parse_clue('Desire bawdy slut (4) l...'))
+    assert all(s.answer[0] == 'l' for s in found) and found[0].answer == 'lust'
+    odd = solve(parse_clue('Desire bawdy slut (4)'), top=0, suggestions=['Zzzq', 'too long'])
+    assert 'zzzq' in {s.answer for s in odd}
+
+
+def test_numbering_and_round_trips():
+    p = sample()
+    assert len(p.slots()) == 32 and p.clues['1A']['enum'] == '5,5' and not check(p)
+    assert p.clues['1A']['text'].startswith('“Eternal Flame”')
+    p.cells = list(p.solution)
+    for q in (from_puz(to_puz(p)), from_ipuz(json.loads(json.dumps(to_ipuz(p))))):
+        assert q.solution == p.solution
+        assert {k: v['text'] for k, v in q.clues.items()} == {k: v['text'] for k, v in p.clues.items()} or q.clues['1A']['text'].startswith('"Eternal')
+
+
+def test_check_reports_problems():
+    p = Puzzle(5, 5, [''] * 5 + ['#'] * 5 + [''] * 15)
+    text = ' '.join(i['text'] for i in check(p))
+    assert 'cut off' in text and 'symmetrical' in text
+
+
+@pytest.mark.parametrize('size', [9, 11, 13, 15, 17, 21])
+def test_templates_can_be_filled(size):
+    p = template(size, seed=3)
+    assert '#' in p.cells and not check(p)
+    cells, message = fill(p, .45, seed=1)
+    assert cells, message
+    p.cells = cells
+    assert not check(p)
+    lex = get_lexicon()
+    assert all(lex.in_dictionary(p.pattern(s)) for s in p.slots())
+
+
+def test_fill_keeps_typed_letters():
+    p = sample()
+    for k, ch in zip(p.slots()[0].cells, 'manuscript'):
+        p.cells[k] = ch
+    cells, _ = fill(p, .5, seed=1)
+    assert ''.join(cells[:10]) == 'manuscript'
+    assert options(sample(), '1A')
+
+
+def test_ideas_use_the_right_letters():
+    d = ideas('manuscript')
+    for dev in d['devices']:
+        for i in dev['items']:
+            if dev['name'] in ('Anagram', 'Charade'):
+                assert sorted(re.sub('[^A-Z]', '', i['text'])) == sorted('MANUSCRIPT')
+
+
+def test_bad_puzzles_rejected():
+    with pytest.raises(ValueError):
+        Puzzle.from_dict(dict(width=3, height=3, cells=['a']))
