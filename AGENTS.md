@@ -53,6 +53,7 @@ After changing the interface, try it in a browser at desktop and phone widths.
 ## Known gaps
 
 - About a quarter of unseen Hindu clues don't have the answer in the top 25. Unknown definitions have been the main cause.
-- No complete Hindu grid has been tested yet, only single Hindu clues.
+- Whole Hindu grids: 83% of answers right on 8 unseen puzzles from `data/puzzles/`. Only about half of the harvested puzzles can be rebuilt.
+- `harvest_hindu.py` never refreshes its cached pages, so a second run finds no new puzzles.
 - Clues that refer to other clues, spoonerisms and purely cryptic definitions are weak.
 - Without the downloaded clues, the sample grid reaches only 26 of 32 answers.

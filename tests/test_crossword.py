@@ -120,3 +120,19 @@ def test_ideas_use_the_right_letters():
 def test_bad_puzzles_rejected():
     with pytest.raises(ValueError):
         Puzzle.from_dict(dict(width=3, height=3, cells=['a']))
+
+
+def test_rebuilds_a_grid_from_numbered_answers():
+    from tools.rebuild_grids import fit, rebuild
+    p = sample()
+    words = {s.id: ''.join(p.solution[k] for k in s.cells) for s in p.slots()}
+    assert fit(words, p.cells) == p.solution
+    assert not fit({**words, '1A': 'x' * 10}, p.cells)
+    grids, finished = rebuild(words)
+    assert not finished or p.solution in grids
+
+
+def test_reads_answers_added_later():
+    from tools.harvest_hindu import late_answer
+    assert late_answer('?L?A? (Addendum - CLEAR {C}{LEAR})', 5)[0] == 'CLEAR'
+    assert late_answer('?L?A? (Addendum - BREAD)', 5) is None

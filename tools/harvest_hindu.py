@@ -57,7 +57,22 @@ def lines(markup):
     return [re.sub(r'[ \t]+', ' ', l).strip() for l in ''.join(out).split('\n')]
 
 
-CLUE = re.compile(r'^(\d{1,2})\s*[.):]?\s*(?=\D)(.+?)\s*\((\d[\d,\- ]*)\)\s*(.*)$')
+CLUE = re.compile(r'^(\d{1,2})\s*[.):]?\s*(?=\D)(.+?)\s*\(\s*(\d[\d,\- ]*)\)\s*(.*)$')
+
+
+def late_answer(text, size):
+    """'?L?A? (Addendum - CLEAR {..})' -> ('CLEAR', rest): solved later, in the comments."""
+    m = re.match(r"[A-Z?][A-Z? \-'’]*", text)
+    known = re.sub(r'[^A-Z?]', '', m[0]) if m else ''
+    if len(known) != size or '?' not in known:
+        return None
+    for w in re.finditer(r"[A-Z][A-Z \-'’]*", text[m.end():]):
+        word = re.sub(r'[^A-Z]', '', w[0])
+        if len(word) == size and all(k in ('?', c) for k, c in zip(known, word)):
+            return word, text[m.end() + w.end():]
+    return None
+
+
 PLAIN = str.maketrans('', '', '\x01\x02')
 
 
@@ -87,13 +102,17 @@ def parse(entry):
                 break
             letters += ch if ch.isalpha() else ''
             end += 1
+        note = c[4][end:]
         if len(letters) != sum(lengths) or not letters:
-            continue
+            late = late_answer(c[4], sum(lengths))
+            if not late:
+                continue
+            letters, note = late
         spans = re.findall('\x01(.*?)(?:\x02|$)', raw.split('(' + c[3])[0])
         rows.append(dict(clue=f'{c[2].strip()} ({c[3].replace(" ", "")})', answer=letters,
                          definition=' / '.join(s.strip() for s in spans if s.strip()),
                          number=c[1] + side, puzzle=m[1], date=entry['published']['$t'][:10],
-                         setter=m[2].strip(), annotation=c[4][end:].strip(), url=url))
+                         setter=m[2].strip(), annotation=note.strip(), url=url))
     return rows
 
 
