@@ -9,7 +9,6 @@ A cryptic crossword solver and setter. The user mostly solves The Hindu's crossw
 - `tools/`: downloads past clues and fits the ranking weights.
 - `tests/`: unit tests and accuracy benchmarks.
 - `indicators/`, `raw_data/`, `clues/`, `sample_puzzles/`: inputs that the app and its tests read. Don't move them.
-- `pycryptics/`, `Archive/`, `app/`, `static/`, `Rakefile`, `requirements.txt`, `run_all_tests.py`, `test_tree.py`: the original Python 2.7 solver. Leave it unchanged unless asked.
 
 ## Set up
 

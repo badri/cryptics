@@ -75,7 +75,12 @@ class Puzzle:
             raise ValueError('The grid contents do not match its size')
         clues = {str(k): dict(text=str(v.get('text', '')), enum=str(v.get('enum', '')))
                  for k, v in (d.get('clues') or {}).items()}
-        return cls(w, h, cells, clues, str(d.get('title', '')), str(d.get('author', '')), d.get('solution'))
+        solution = d.get('solution')
+        if solution is not None:
+            solution = [str(c or '').lower()[:1] for c in solution]
+            if len(solution) != w * h:
+                raise ValueError('The solution does not match the size of the grid')
+        return cls(w, h, cells, clues, str(d.get('title', '')), str(d.get('author', '')), solution)
 
     def to_dict(self):
         return dict(width=self.width, height=self.height, cells=self.cells, clues=self.clues,
@@ -174,11 +179,13 @@ def to_ipuz(p):
         if c.get('enum'):
             entry['enumeration'] = c['enum']
         clues['Across' if s.direction == 'A' else 'Down'].append(entry)
+    letters_in = lambda cells: rows(lambda i: '#' if p.cells[i] == BLOCK else (cells[i].upper() or None))
+    # `saved` is what the player has entered; `solution` is only ever the real answers
+    known = dict(solution=letters_in(p.solution)) if p.solution else {}
     return dict(version='http://ipuz.org/v2', kind=['http://ipuz.org/crossword#1'],
                 title=p.title, author=p.author, dimensions=dict(width=p.width, height=p.height),
                 puzzle=rows(lambda i: '#' if p.cells[i] == BLOCK else number.get(i, 0)),
-                solution=rows(lambda i: '#' if p.cells[i] == BLOCK else (p.cells[i].upper() or None)),
-                clues=clues)
+                saved=letters_in(p.cells), clues=clues, **known)
 
 
 def from_ipuz(d):
@@ -189,11 +196,14 @@ def from_ipuz(d):
 
     grid = [value(x) for row in d['puzzle'] for x in row]
     blocked = [g == '#' or g is None for g in grid]
-    solution = None
-    if d.get('solution'):
-        flat = [value(x) for row in d['solution'] for x in row]
-        solution = [BLOCK if b else (str(x).lower()[:1] if x and str(x)[:1].isalpha() else '')
-                    for b, x in zip(blocked, flat)]
+
+    def filled(name):
+        flat = [value(x) for row in d[name] for x in row]
+        return [BLOCK if b else (str(x).lower()[:1] if x and str(x)[:1].isalpha() else '')
+                for b, x in zip(blocked, flat, strict=True)]
+
+    solution = filled('solution') if d.get('solution') else None
+    cells = filled('saved') if d.get('saved') else [BLOCK if b else '' for b in blocked]
     clues = {}
     for name, items in d.get('clues', {}).items():
         letter = name.split(':')[0][:1].upper()
@@ -206,7 +216,7 @@ def from_ipuz(d):
                 num, text, enum = it[0], it[1], ''
             text, found = split_enum(text)
             clues[f'{num}{letter}'] = dict(text=text, enum=str(enum or found))
-    return Puzzle(w, h, [BLOCK if b else '' for b in blocked], clues,
+    return Puzzle(w, h, cells, clues,
                   d.get('title', ''), d.get('author', ''), solution)
 
 
@@ -244,12 +254,13 @@ def _plain(text):
 
 def to_puz(p):
     import puz
-    if any(c == '' for c in p.cells):
+    answers = p.solution or p.cells
+    if any(c == '' for c in answers):
         raise ValueError('A .puz file needs every square filled in')
     z = puz.Puzzle()
     z.width, z.height = p.width, p.height
     z.title, z.author = _plain(p.title), _plain(p.author)
-    z.solution = ''.join('.' if c == BLOCK else c.upper() for c in p.cells)
+    z.solution = ''.join('.' if c == BLOCK else c.upper() for c in answers)
     z.fill = ''.join('.' if c == BLOCK else '-' for c in p.cells)
 
     def text(s):

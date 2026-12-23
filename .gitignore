@@ -1,12 +1,9 @@
-*.sublime-workspace
-*.pyc
-wiki
-mem.json
+# downloaded clues and compiled word lists: never commit
 data
-app_build
-.ipynb_checkpoints
-env/*
 
+env/
+.venv/
 __pycache__/
+*.pyc
 *.egg-info/
 .pytest_cache/
