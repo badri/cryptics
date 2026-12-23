@@ -72,6 +72,16 @@ def test_numbering_and_round_trips():
         assert {k: v['text'] for k, v in q.clues.items()} == {k: v['text'] for k, v in p.clues.items()} or q.clues['1A']['text'].startswith('"Eternal')
 
 
+def test_saving_midway_keeps_solution_and_progress():
+    p = sample()
+    p.cells[0] = 'q'
+    q = from_ipuz(json.loads(json.dumps(to_ipuz(Puzzle.from_dict(p.to_dict())))))
+    assert q.cells == p.cells and q.solution == p.solution
+    assert from_puz(to_puz(p)).solution == p.solution
+    p.solution = None
+    assert from_ipuz(to_ipuz(p)).solution is None
+
+
 def test_check_reports_problems():
     p = Puzzle(5, 5, [''] * 5 + ['#'] * 5 + [''] * 15)
     text = ' '.join(i['text'] for i in check(p))

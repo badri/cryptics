@@ -398,7 +398,9 @@ $('sample').onclick = async () => {
   try { load((await api('sample', {})).puzzle, 'solve'); say(''); } catch (e) { say(e.message, true); }
 };
 async function download(kind) {
-  const r = await fetch('/api/export-' + kind, { method: 'POST', body: JSON.stringify({ puzzle: payload(true) }) }).catch(() => null);
+  const puzzle = payload(true);
+  if (S.mode === 'set') puzzle.solution = puzzle.cells;      // a setter's letters are the answers
+  const r = await fetch('/api/export-' + kind, { method: 'POST', body: JSON.stringify({ puzzle }) }).catch(() => null);
   if (!r?.ok) return say(r ? (await r.json()).error : 'The solver is not responding. Check that it is still running', true);
   const a = el('a', { href: URL.createObjectURL(await r.blob()), download: (S.title.replace(/[^\w -]/g, '').trim() || 'crossword') + '.' + kind });
   a.click(); URL.revokeObjectURL(a.href);

@@ -25,6 +25,9 @@ def main():
         with urllib.request.urlopen(request, timeout=300) as r, open(part, 'wb') as f:
             while chunk := r.read(1 << 16):
                 f.write(chunk)
+            size = r.headers.get('Content-Length')
+        if size and part.stat().st_size != int(size):
+            raise SystemExit(f'{table}: the download was cut short. Try again')
         if b'OperationalError' in part.read_bytes()[-2000:]:
             raise SystemExit(f'{table}: the server stopped early. Try again later')
         part.replace(path)
