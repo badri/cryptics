@@ -1,0 +1,472 @@
+# Common British crossword abbreviations and stock substitutions.
+# clue word: result result ...
+sailor: ab tar jack rating salt
+sailors: rn tars crew
+soldiers: or men ra gis re
+soldier: gi ant para
+engineers: re
+gunners: ra
+navy: rn
+doctor: dr mo mb gp doc bm
+doctors: bma drs
+medic: dr mo
+graduate: ba ma
+graduates: mas bas
+scholar: ba ma
+teacher: sir miss head
+bachelor: b ba
+bachelors: ba
+master: ma m
+student: l
+students: ll nus
+learner: l
+learners: ll
+novice: l
+beginner: l
+politician: mp con lab lib tory
+politicians: mps con lab
+conservative: c con tory
+labour: lab
+liberal: l
+republican: r
+democrat: d
+party: do con lab dup
+quiet: p sh
+very quiet: pp
+soft: p
+quietly: p
+loud: f
+loudly: f
+very loud: ff
+noisy: f
+hot: h
+cold: c
+warm: h
+cool: c
+river: r dee exe po cam test tees ouse
+rivers: rr
+street: st
+road: rd m ai
+way: st rd
+motorway: m mi
+railway: ry br
+lines: ry br ll
+line: l
+lake: l
+sea: med
+island: i is
+islands: is
+new: n
+old: o ex
+time: t
+second: s mo b
+seconds: ss
+minute: m
+minutes: mm
+hour: h
+hours: hh
+day: d mon tue wed thu fri sat sun
+month: m jan feb mar apr may jun jul aug sep oct nov dec
+year: y yr
+month and year: my
+king: k r er
+queen: q r er
+kings: kk
+jack: j
+ace: a
+knight: n sir kt
+bishop: b rr
+pawn: p
+castle: r
+rook: r
+men: or
+man: m he
+men on board: chessmen
+male: m he
+males: mm
+female: f she
+woman: w she her
+girl: di una ann
+fellow: f
+chap: man
+boy: ron ed al tim les
+married: m
+wife: w
+husband: h
+son: s
+daughter: d
+child: ch
+father: fr pa dad pop
+mother: ma mum dam
+pole: n s
+poles: ns sn
+points: ne se nw sw nes
+quarter: n s e w
+quarters: ns se ne sw nw
+direction: n s e w
+bearing: n s e w
+right: r
+left: l
+north: n
+south: s
+east: e
+west: w
+nothing: o nil zero
+love: o
+duck: o
+ring: o
+circle: o
+round: o
+ball: o
+hole: o
+zero: o
+egg: o
+one: i a
+ones: ii
+two: ii
+four: iv
+five: v
+six: vi
+nine: ix
+ten: x io
+eleven: xi
+team: xi side
+side: l r on off xi
+cricket team: xi
+fifty: l
+hundred: c ton
+hundreds: cc
+five hundred: d
+thousand: m k g
+thousands: mm
+large number: c m d
+number: n no
+numbers: nos nn
+many: c d m l
+note: a b c d e f g do re mi fa so la ti te
+notes: ab bc ed fee
+key: a b c d e f g esc alt
+keys: ab
+money: m p l
+cash: m
+pound: l
+pounds: ll
+penny: p d
+pence: p
+dollar: s
+dollars: ss
+cent: c
+cents: cc
+euro: e
+gold: or au
+silver: ag
+copper: cu p pc
+coppers: pp pcs
+policeman: pc cop
+police: met cid
+detective: di pi tec ds
+detectives: cid
+iron: fe
+lead: pb
+tin: sn can
+carbon: c
+hydrogen: h
+oxygen: o
+nitrogen: n
+potassium: k
+gas: h o n he
+energy: e
+power: p
+force: f g
+resistance: r
+current: i ac dc
+speed: mph c
+light: c
+mass: m
+volume: v
+pressure: p
+temperature: t
+hospital: h
+ward: w
+church: ce ch rc
+saint: st s
+good man: st
+good book: bible
+book: b
+books: bb ot nt
+bible: av
+testament: ot nt
+religious books: ot nt
+good: g pi
+bad: b
+poor: p
+rich: r
+small: s
+little: s
+large: l
+big: os
+huge: os
+very large: os xl
+medium: m
+great: gt
+european: e pole dane
+american: am us
+america: us usa
+us: am
+french: fr f
+german: g
+france: f fr
+germany: g de
+italian: it
+italy: i it
+spain: e es
+sweden: s
+russia: r
+the french: le la les
+french one: un
+one french: un
+a french: un une
+french article: le la un
+french friend: ami
+the german: der die das
+the spanish: el los
+the italian: il
+a german: ein
+and french: et
+french and: et
+of french: de
+of the french: du
+in french: en
+is french: est
+city: la ny ely ec
+american city: la ny
+new york: ny
+los angeles: la
+city area: ec
+london: ec
+state: me ma ga al va ri
+attorney: da
+lawyer: da
+agent: rep spy
+spy: mole
+spies: cia mi
+engineer: be
+worker: ant bee man hand
+workers: tu ants men bees men
+union: tu eu nut
+unionists: tu
+drink: tea ale rum gin port sup
+beer: ale
+pub: ph inn
+bar: inn
+home: in
+at home: in
+not at home: out
+batting: in
+not working: off
+fashionable: in
+popular: in
+trendy: in
+playing: on
+working: on
+performing: on
+running: on r
+on: re leg
+about: re c ca on
+concerning: re on
+regarding: re on
+around: c ca
+approximately: c ca
+against: v anti con
+opposing: v anti
+versus: v
+for example: eg
+say: eg
+that is: ie
+that's: ie
+ie: id est
+the old: ye
+you old: ye thee
+your old: thy
+expert: ace pro
+exist: be am
+exists: is
+lives: is
+live: be
+article: a an the
+articles: a the an
+ship: ss
+aboard: ss
+on board: ss
+on ship: ss
+vessel: ss pan urn pot
+steamer: ss
+model: t
+car: t mini rr
+cars: rr
+bill: ac ad tab
+account: ac
+advertisement: ad
+notice: ad
+promotion: ad
+promotions: ads
+plug: ad
+puff: ad
+commercial: ad
+publicity: pr ad
+nurse: en sen rn
+nurses: rcn
+fine: f ok
+okay: ok
+exercise: pe pt
+exercises: pe pt
+training: pt pe
+gym: pe pt
+work: op
+works: ops opus
+operations: ops
+operation: op
+opera: aida tosca
+publication: mag
+journalist: ed
+journalists: nuj
+editor: ed
+paper: ft
+newspaper: ft
+press: iron
+company: co firm
+firm: co
+business: co
+boss: stud
+smallest: ist
+partner: e w s n
+partners: ns we ew sn
+player: n e s w
+players: ns we ew orchestra
+opponents: ne se nw sw en es wn
+bridge player: n e s w
+sex: it
+sex appeal: it sa
+appeal: sa it
+it: sa
+beginner in: l
+unknown: x y z
+unknowns: xy yz xz
+variable: x y z
+variables: xy
+vote: x
+kiss: x
+kisses: xx
+cross: x
+wrong: x
+times: x
+by: x
+plus: and
+square: t
+junction: t
+turn: u
+bend: u
+posh: u
+acceptable: u ok
+upper class: u
+universal: u
+university: u mit uni
+universities: uu
+college: eton uni
+school: eton sch
+public school: eton
+old boy: ob
+old boys: obs
+former student: ob
+hospital department: ent ed er
+hospital departments: ents
+department: ent
+tense: t
+tango: t
+victor: v
+victory: v win
+verse: v
+verses: nt
+volunteers: ta
+reserves: ta
+territorials: ta
+army: ta
+officer: lt col gen
+officers: ocs
+lieutenant: lt
+colonel: col
+commander: cinc agar
+commanding officer: co
+general: gen lee grant
+major: maj
+private: pte
+prisoner: pow lifer
+time off: rest
+measure: em en ell
+space: em en
+printer's measure: em en
+printers measure: em en
+printing measure: em en
+sanctimonious: pi
+holy: pi
+religious instruction: ri re
+religious education: re
+religious studies: rs
+priest: eli fr rev
+minister: rev pm
+vicar: rev
+prophet: amos hosea
+queen elizabeth: er
+elizabeth: er
+her majesty: hm er
+princess: di ida
+diana: di
+charles: chas
+prince: hal p
+president: abe p ike lincoln
+revolutionary: che red
+communist: red
+left winger: red
+left wing: red
+leftist: red trot
+lefty: red
+socialist: red
+guerrilla: che
+quick: pdq
+right away: stat
+record: ep lp cd
+records: eps lps cds
+old record: ep lp
+old records: eps lps
+disc: cd ep lp
+album: lp
+single: i one
+computer: pc mac
+computers: it macs pcs
+computing: it
+alien: et
+film: et
+spielberg film: et
+artist: ra
+artists: ras
+painter: ra
+american lawyer: da
+prosecutor: da
+american soldier: gi
+american soldiers: gis
+troops: gis men
+airmen: raf
+airforce: raf
+air force: raf
+flyers: raf
+fliers: raf
+zambia: z
+brother: bro br fra
+brothers: bros
+sister: sis nun
+sisters: nuns
+degree: ba ma c deg mba
+degrees: mas bas
+number one: i me
+companion: ch pal mate
+mate: pal
