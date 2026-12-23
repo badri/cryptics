@@ -52,6 +52,10 @@ Scores with past clues learned:
 
 To repeat the Hindu test, run `python tools/harvest_hindu.py`, which keeps puzzles from `--split` (2026-10-01) on in `hindu_test.csv` and earlier ones in `hindu_dev.csv`. `build-data` learns only from `hindu_dev.csv`, and `tools/fit_weights.py` refits the ranking on it.
 
+### Whole Hindu puzzles
+
+`python tools/rebuild_grids.py` works out the grids of the harvested Hindu puzzles from their clue numbers and answers. It takes about a minute, downloads nothing, and writes `.ipuz` files to `data/puzzles/`; use Open in the app to play them. On 8 puzzles from October 2026 on, never learned from, the solver got 188 of 226 answers (83%) from empty grids.
+
 ### Past clues and copyright
 
 Everything the tools download stays in `data/`, which git ignores. The clue dataset is by [George Ho](https://cryptics.georgeho.org), under the Open Database License. The Hindu clues belong to the paper and its setters, and the annotations to [The Hindu Crossword Corner](https://thehinducrosswordcorner.blogspot.com), so keep them private.
