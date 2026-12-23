@@ -9,10 +9,11 @@ import io
 import json
 import math
 import pickle
+import re
 import urllib.request
 import zipfile
 from array import array
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 from .text import content_stems, letters, norm
@@ -129,7 +130,54 @@ def build_thesaurus(synsets):
     return thes
 
 
-def main():
+INDICATOR_KINDS = {'alternation': 'alt', 'anagram': 'ana', 'container': 'ins', 'insertion': 'ins',
+                   'hidden': 'hid', 'homophone': 'hom', 'reversal': 'rev'}
+
+
+def load_past_clues(before='9999', folder=DATA / 'harvest'):
+    """Optional: what past clues teach, if tools/ has downloaded any.
+
+    Returns ([(definition, answer, display)], [(clue words, letters)], {kind: indicators}).
+    hindu_test.csv is never read, so that it stays a fair test."""
+    definitions, pieces, indicators = [], [], defaultdict(set)
+    csv.field_size_limit(10 ** 8)
+
+    def rows(name):
+        path = folder / name
+        if path.exists():
+            with open(path, encoding='utf-8', newline='') as f:
+                yield from csv.DictReader(f)
+
+    for name in ('clues.csv', 'hindu_dev.csv'):
+        for r in rows(name):
+            if name == 'hindu_dev.csv' and r['date'] >= before:
+                continue
+            answer, m = letters(r['answer'] or ''), re.search(r'\(([\d,\- ]+)\)\s*$', r['clue'] or '')
+            if not answer or not m:
+                continue
+            lens = [int(x) for x in re.findall(r'\d+', m[1])]
+            if sum(lens) != len(answer):
+                continue
+            it = iter(answer)
+            display = ' '.join(''.join(next(it) for _ in range(n)) for n in lens)
+            for d in re.split(r' / ', r['definition'] or ''):
+                d = norm(d)
+                if d and len(d.split()) <= 9:
+                    definitions.append((d, answer, display))
+    for r in rows('charades.csv'):
+        k, v = norm(r['charade'] or ''), letters(r['answer'] or '')
+        if k and 0 < len(v) <= 8 and len(k.split()) <= 4 and k != v:
+            pieces.append((k, v, r['clue_rowids'].count('/data/clues/')))
+    for r in rows('indicators.csv'):
+        kind, p = INDICATOR_KINDS.get(r['wordplay']), norm(r['indicator'] or '')
+        # a phrase seen once may be a scraping slip
+        if kind and p and len(p.split()) <= 4 and r['clue_rowids'].count('/data/clues/') >= 2:
+            indicators[kind].add(p)
+    return definitions, pieces, dict(indicators)
+
+
+def main(out=OUT, before='9999'):
+    """`before` leaves out later Hindu puzzles, so that weights can be fitted on them."""
     DATA.mkdir(exist_ok=True)
     gc.disable()
     synsets, exc = load_wordnet(fetch('wordnet.zip'))
@@ -151,6 +199,16 @@ def main():
                 thes[c][a] = 1.0
             if len(c.split()) <= 3 and thes[a].get(c, 0) < .8:
                 thes[a][c] = .8
+    past, pieces, learned = load_past_clues(before)
+    past_words = {}
+    for (d, a, display), n in Counter(past).items():
+        docs.append((a, d))
+        clue_count[a] += n
+        past_words[a] = display
+        w = .92 if n == 1 else 1.0
+        if thes[d].get(display, 0) < w:
+            thes[d][display] = w
+    print('past clues:', len(past), 'definitions,', len(pieces), 'wordplay pieces')
     for words, _, gloss in synsets.values():
         for w in words:
             docs.append((letters(w), gloss))
@@ -163,6 +221,12 @@ def main():
         if line.strip() and not line.startswith('#'):
             k, _, vals = line.partition(':')
             abbrevs[norm(k)].update(vals.split())
+
+    for k, v, n in pieces:
+        if len(v) <= 3 and n >= 2:
+            abbrevs[k].add(v)
+        elif len(v) > 3 and thes[k].get(v, 0) < .85:
+            thes[k][v] = .85
 
     uni, bi = load_bigrams()
 
@@ -188,6 +252,9 @@ def main():
         c = common(d) * (.7 if proper else 1)
         if key not in words or words[key][1] < c:
             words[key] = (d, round(c, 3), 0)
+    for a, display in past_words.items():
+        if len(a) > 2 and a not in words:
+            words[a] = (display, common(display), 0 if clue_count[a] > 1 else 1)
     n0 = len(words)
     clue_phrases = set(clue_displays.values())
     for w in list(thes):
@@ -238,12 +305,12 @@ def main():
 
     blob = dict(words=words, thes={k: v for k, v in thes.items() if v}, exc=exc,
                 abbrevs=dict(abbrevs), answers=answers, doc_ans=doc_ans, doc_norm=doc_norm,
-                idf=idf, index=dict(index), pron=dict(pron))
-    tmp = OUT.with_suffix('.tmp')
+                idf=idf, index=dict(index), pron=dict(pron), learned=learned)
+    tmp = out.with_suffix('.tmp')
     with open(tmp, 'wb') as f:
         pickle.dump(blob, f, protocol=5)
-    tmp.replace(OUT)
-    print('wrote', OUT, f'{OUT.stat().st_size / 1e6:.0f} MB')
+    tmp.replace(out)
+    print('wrote', out, f'{out.stat().st_size / 1e6:.0f} MB')
 
 
 if __name__ == '__main__':

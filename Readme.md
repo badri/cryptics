@@ -8,6 +8,12 @@ A web app for solving and setting cryptic crosswords, in `crossword/` (Python 3.
 	python -m crossword build-data    # once: downloads WordNet and CMUdict, about 30 seconds
 	python -m crossword serve         # then open http://localhost:8080
 
+Recommended: let it learn from past clues first, then build. Accuracy on unseen Hindu clues rises from about 1 in 4 right first time to more than 2 in 5.
+
+	python tools/fetch_clues.py       # George Ho's dataset, 125 MB
+	python tools/harvest_hindu.py     # a year of The Hindu, from a blog's public feed
+	python -m crossword build-data
+
 One clue from the command line:
 
 	python -m crossword solve "Spin broken shingle (7) e......"
@@ -36,6 +42,19 @@ One clue from the command line:
 	python -m pytest tests          # quick
 	python -m tests.benchmark       # accuracy on the clue files, about a minute
 	python -m tests.solve_sample    # solves the sample puzzle from an empty grid
+
+Scores with past clues learned:
+
+| Clues, with no crossing letters | Right first time | In the top 25 |
+| --- | --- | --- |
+| The Hindu, 200 clues from October 2026 on, never learned from | 43% | 73% |
+| Sample puzzle | 72% | 91% |
+
+To repeat the Hindu test, run `python tools/harvest_hindu.py`, which keeps puzzles from `--split` (2026-10-01) on in `hindu_test.csv` and earlier ones in `hindu_dev.csv`. `build-data` learns only from `hindu_dev.csv`, and `tools/fit_weights.py` refits the ranking on it.
+
+### Past clues and copyright
+
+Everything the tools download stays in `data/`, which git ignores. The clue dataset is by [George Ho](https://cryptics.georgeho.org), under the Open Database License. The Hindu clues belong to the paper and its setters, and the annotations to [The Hindu Crossword Corner](https://thehinducrosswordcorner.blogspot.com), so keep them private.
 
 To teach it more vocabulary, edit `indicators/extra` and `indicators/abbreviations_extra`. Run `build-data` again after changing abbreviations.
 

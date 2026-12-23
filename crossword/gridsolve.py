@@ -17,10 +17,10 @@ from .clue import parse_clue
 from .engine import score, solve
 from .lexicon import get_lexicon
 
-UNSEEN = 11.5         # cost of a word that fits but has no known link to the clue
+UNSEEN = 16.0         # cost of a word that fits but has no known link to the clue
 PASSES = 4
 RECONSIDER = 150      # crossing-favoured words to evaluate per clue and pass
-TEMPERATURE = 1.35    # clue costs are over-confident; soften them
+TEMPERATURE = 1.2    # clue costs are over-confident; soften them
 
 
 def _solve_clue(args):

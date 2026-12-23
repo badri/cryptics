@@ -1,6 +1,7 @@
 """Runtime access to the compiled lexicon: words, meanings, sounds, indicators."""
 import gc
 import math
+import os
 import pickle
 from collections import defaultdict
 from functools import lru_cache
@@ -29,7 +30,8 @@ def inflect(w, tag):
 
 
 class Lexicon:
-    def __init__(self, path=ROOT / 'data' / 'lexicon.pickle'):
+    def __init__(self, path=None):
+        path = path or os.environ.get('CROSSWORD_LEXICON') or ROOT / 'data' / 'lexicon.pickle'
         if not Path(path).exists():
             raise SystemExit('No compiled lexicon found. Run: python -m crossword build-data')
         gc.disable()          # half a million small objects; don't scan them while loading
@@ -61,6 +63,8 @@ class Lexicon:
                 kind, _, phrases = line.partition(':')
                 self.indicators.setdefault(kind, set()).update(
                     norm(p) for p in phrases.split(','))
+        for kind, phrases in self.learned.items():
+            self.indicators.setdefault(kind, set()).update(phrases)
         self.max_indicator = max(len(p.split()) for ps in self.indicators.values() for p in ps)
 
     # -- words ---------------------------------------------------------------

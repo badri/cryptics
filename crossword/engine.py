@@ -17,6 +17,8 @@ from .text import letters
 
 UNEXPLAINED = 3.0      # a clue word that plays no part
 MAX_PHRASE = 5
+NONE_OF_THESE = 11.0     # cost at which 'the answer is something else' is as likely
+WORK_LIMIT = 250_000     # fragments examined before nested containers are given up
 WEAK_DEFINITION = .045
 
 
@@ -41,6 +43,8 @@ class Solution:
     second_definition: str = ''
     unexplained: list = field(default_factory=list)
     confidence: float = 0.0
+    wordplay_cost: float = 0.0
+    prior: float = 0.0
 
     def steps(self):
         out = []
@@ -102,6 +106,7 @@ class Parser:
         self.n = len(self.tokens)
         self.L = clue.length
         self.memo = {}
+        self.work = 0
         self.atoms = {}
         self.span_cache = {}
         self.ind_cache = {}
@@ -295,6 +300,7 @@ class Parser:
         key = i, j, t
         if key in self.atoms:
             return self.atoms[key]
+        self.work += 1
         best = None
         d = self.direct(i, j).get(t) if j - i <= MAX_PHRASE else None
         if d:
@@ -362,7 +368,7 @@ class Parser:
         if a > i and len(t) > 1:
             # container, 'A in B' / 'A holding B' / 'A B outside'
             c = roles.get('container')
-            if c is not None and len(t) > 2:
+            if c is not None and len(t) > 2 and self.work < WORK_LIMIT:
                 splits = [((i, a), (b, j))] if b < j else [((i, k), (k, a)) for k in range(i + 1, a)]
                 for x, y in splits:
                     for p in range(1, len(t) - 1):
@@ -432,7 +438,7 @@ class Parser:
             s, e = (j, n) if i == 0 else (0, i)
             r = self.explain(s, e, t)
             if r and not (r[1].op == 'literal') and (best is None or dcost + r[0] < best.cost):
-                best = Solution(t, '', dcost + r[0], self.surface(i, j), strength, r[1])
+                best = Solution(t, '', dcost + r[0], self.surface(i, j), strength, r[1], wordplay_cost=r[0])
             # double definition
             if strength >= .5:
                 other = self.meanings(s, e).get(t, 0)
@@ -542,6 +548,9 @@ class Parser:
                                                  if w[q:] == tail and w[p:q] in Y)
         return found
 
+    def promise(self, t):
+        return max((self.meanings(i, j).get(t, 0) for i, j in self.definition_spans()), default=0) + .5 * self.lex.commonness(t)
+
     def candidates(self, limit):
         """Plausible answers: anything defined, plus anything cheap wordplay produces."""
         lex, clue, L = self.lex, self.clue, self.L
@@ -593,6 +602,37 @@ def _unexplained(n):
     return [x for k in n.kids for x in _unexplained(k)]
 
 
+# Final ranking: one weight per feature below, fitted by tools/fit_weights.py. Lower totals win.
+WEIGHTS = (1.16, 2.47, 0.94, -0.01, -1.68, 6.22, 1.31, 6.18, 5.45, 1.02, -0.25)
+
+
+def features(s: Solution):
+    """What the ranking looks at in a solution."""
+    only = s.kind == 'definition only'
+    return (
+        s.prior,
+        def_cost(s.definition_strength),
+        s.wordplay_cost,
+        len(s.unexplained) if s.wordplay else 0,
+        s.wordplay is not None and s.definition_strength < .05,    # no known definition
+        only,
+        s.kind == 'double definition',
+        s.kind == 'cryptic definition',
+        s.kind == 'fits the pattern only',
+        len(' '.join(s.unexplained).split()) if only else 0,
+        s.wordplay_cost / len(s.answer),
+    )
+
+
+def judge(p, t):
+    """Best reading for answer t with its final cost."""
+    s = p.solve_answer(t)
+    s.prior = p.prior(t)
+    s.cost = sum(w * f for w, f in zip(WEIGHTS, features(s)))
+    s.display = p.lex.display(t)
+    return s
+
+
 def solve(clue: Clue, limit=350, top=25, lex=None, suggestions=()):
     """Ranked solutions, with confidences that sum to at most 1.
 
@@ -603,30 +643,26 @@ def solve(clue: Clue, limit=350, top=25, lex=None, suggestions=()):
         return []
     out = []
     extra = {w for w in map(letters, suggestions) if clue.matches(w)}
-    for t in p.candidates(limit) | extra:
-        s = p.solve_answer(t)
-        s.cost += p.prior(t)
-        s.display = p.lex.display(t)
-        out.append(s)
+    # likeliest first, so that a long clue spends its work where it counts
+    for t in sorted(p.candidates(limit) | extra, key=lambda t: (-p.promise(t), t)):
+        out.append(judge(p, t))
     out.sort(key=lambda s: (s.cost, s.answer))
     if out:
+        low = out[0].cost
         # softmax, with a constant share reserved for "none of these"
-        z = sum(math.exp(-s.cost) for s in out) + math.exp(-9)
+        z = sum(math.exp(low - s.cost) for s in out) + math.exp(low - NONE_OF_THESE)
         for s in out:
-            s.confidence = math.exp(-s.cost) / z
+            s.confidence = math.exp(low - s.cost) / z
     return out[:top] if top else out
 
 
 def score(clue: Clue, answers, lex=None):
     """[(answer, cost)] for specific answers, without searching for others."""
     p = Parser(clue, lex)
-    return [(t, p.solve_answer(t).cost + p.prior(t)) for t in answers if clue.matches(t)] if p.n else []
+    return [(t, judge(p, t).cost) for t in sorted(answers, key=p.promise, reverse=True) if clue.matches(t)] if p.n else []
 
 
 def explain(clue: Clue, answer, lex=None):
     """Best reading of the clue for a known answer, plus how the engine ranks it."""
     p = Parser(clue, lex)
-    s = p.solve_answer(answer)
-    s.cost += p.prior(answer)
-    s.display = p.lex.display(answer)
-    return s
+    return judge(p, answer)
