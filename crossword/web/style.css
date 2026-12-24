@@ -44,6 +44,7 @@ main {
 }
 .current { min-height: 3.6rem; font-size: 1.1rem; display: flex; gap: .6rem; align-items: center; margin-bottom: .6rem; }
 .current b { white-space: nowrap; }
+#progress { margin: 0 0 .6rem; color: var(--soft); font-variant-numeric: tabular-nums; }
 #grid-wrap { position: relative; }
 #grid { display: grid; gap: 1px; background: var(--block); border: 2px solid var(--block); user-select: none; container-type: inline-size; touch-action: manipulation; }
 .cell {
@@ -96,6 +97,13 @@ main {
 .reading dt { font-weight: 600; overflow-wrap: anywhere; }
 .reading dd { margin: 0; }
 .reading dd small { color: var(--soft); font-size: .88rem; }
+.hints { list-style: none; margin: 0 0 1rem; padding: 0; }
+.hints li { padding: .5rem 0; border-top: 1px solid var(--line); }
+.hints h3 { margin: 0; font-size: .92rem; font-weight: 600; color: var(--soft); }
+.hints p { margin: .1rem 0 0; white-space: pre-line; }
+.hints .reveal { display: flex; justify-content: space-between; align-items: center; gap: .7rem; }
+.hints .reveal strong { letter-spacing: .04em; overflow-wrap: anywhere; }
+.hints small { display: block; color: var(--soft); font-size: .88rem; }
 .chips { display: flex; flex-wrap: wrap; gap: .35rem; margin: .3rem 0 1rem; }
 .chips button { min-height: 2rem; padding: .15rem .55rem; }
 .chips button.tight { color: var(--doubt); }
@@ -108,6 +116,11 @@ main {
 dialog { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); width: min(34rem, 92vw); padding: 1.3rem; }
 dialog::backdrop { background: rgb(0 0 0 / .5); }
 dialog fieldset { border: 0; padding: 0; margin: .9rem 0; display: grid; gap: .5rem; }
+#library-find { display: block; width: 100%; margin-top: .25rem; padding: .5rem; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
+#library-list { list-style: none; margin: .8rem 0 0; padding: 0; height: min(26rem, 55vh); overflow: auto; }
+#library-list button { width: 100%; text-align: left; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; display: grid; grid-template-columns: 1fr auto; gap: 0 1rem; padding: .5rem .4rem; }
+#library-list button:hover { background: var(--word); }
+#library-list small { color: var(--soft); font-size: .88rem; }
 dialog menu { display: flex; justify-content: flex-end; gap: .5rem; padding: 0; margin: 1rem 0 0; }
 .warn { color: var(--soft); }
 [hidden], body.solving .set-only, body.setting .solve-only { display: none !important; }
@@ -120,7 +133,7 @@ dialog menu { display: flex; justify-content: flex-end; gap: .5rem; padding: 0; 
   .cell span { font-size: .85em; transform: translate(10%, 16%); }
   .cell i { font-size: 7px; top: 2%; left: 4%; }
   main { grid-template-columns: minmax(0, 1fr); padding: .8rem; }
-  .clues { grid-row: auto; }
-  .helper { max-height: none; }
+  .clues { grid-row: 3; }
+  .helper { grid-row: 2; max-height: none; }
   header { padding: .6rem .8rem; }
 }

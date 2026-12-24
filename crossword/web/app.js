@@ -4,7 +4,7 @@ const BLOCK = '#';
 const KEY = 'cryptic-crossword-v1';
 
 // ink[i]: undefined = typed by the person; a number = pencilled in by the solver or autofill (0..1 sure)
-let S = { width: 15, height: 15, cells: [], ink: {}, clues: {}, title: '', author: '', solution: null, mode: 'solve' };
+let S = { width: 15, height: 15, cells: [], ink: {}, clues: {}, title: '', author: '', solution: null, mode: 'solve', id: null, log: {}, ms: 0, touched: 0, base: null };
 let slots = [], byCell = [], at = 0, dir = 'A', editing = false, busy = false, flagged = new Set(), wrong = new Set();
 let panel = {};            // results shown in the helper, keyed to one slot
 
@@ -53,16 +53,76 @@ const enumOf = s => {
   const sum = (e.match(/\d+/g) || []).reduce((t, x) => t + +x, 0);
   return sum === s.cells.length ? e : String(s.cells.length);
 };
-const save = () => localStorage.setItem(KEY, JSON.stringify(S));
 // The puzzle as the server wants it; pencilled letters are left out unless asked for
 const payload = pencil => ({ ...S, cells: S.cells.map((c, i) => c === BLOCK || pencil || S.ink[i] === undefined ? c : '') });
 
+// -- progress ---------------------------------------------------------------
+// S.log[slot id]: { hints: how many were shown, seen: the answer was given away, at: S.ms when first filled }
+// S.ms: time spent. S.touched: last change here. S.base: the last version known to be stored by the server.
+const TAB = Math.random().toString(36).slice(2, 12), IDLE = 5 * 60e3;
+let signature = '', saveTimer, saving = null, blocked = false, lastSeen = Date.now(), lastTick = Date.now(), unsavedMs = 0;
+const logOf = s => S.log[s.id] ||= {};
+const sign = () => JSON.stringify([S.cells, S.ink, S.log, S.clues]);
+const isFull = s => s.cells.every(k => S.cells[k]);
+const isDone = () => !!S.solution && S.cells.every((c, i) => c === BLOCK || (c && c === S.solution[i]));
+
+function summary() {
+  const full = slots.filter(isFull);
+  const given = full.filter(s => S.log[s.id]?.seen || s.cells.some(k => S.ink[k] !== undefined));
+  const hinted = full.filter(s => !given.includes(s) && S.log[s.id]?.hints);
+  return { filled: full.length, total: slots.length, given: given.length, hinted: hinted.length, alone: full.length - given.length - hinted.length, ms: Math.round(S.ms), done: isDone() };
+}
+const duration = ms => { const m = Math.round(ms / 60e3); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`; };
+const describe = p => [p.done ? 'Solved' : `${p.filled} of ${p.total} filled`, p.filled && `${p.alone} on your own`, p.hinted && `${p.hinted} with hints`, p.given && `${p.given} given`, duration(p.ms)].filter(Boolean).join(' · ');
+
+function save() {
+  if (blocked) return;
+  slots.forEach(s => { if (S.mode === 'solve' && isFull(s) && logOf(s).at === undefined) logOf(s).at = Math.round(S.ms); });
+  const now = sign();
+  if (now !== signature) { signature = now; touch(); }
+  localStorage.setItem(KEY, JSON.stringify(S));
+}
+function touch() {
+  S.touched = Date.now(); unsavedMs = 0;
+  clearTimeout(saveTimer); saveTimer = setTimeout(store, 700);
+}
+// Send the puzzle to the server, which keeps one file per puzzle in data/progress/
+async function store() {
+  clearTimeout(saveTimer);
+  if (saving) await saving;
+  if (blocked || !S.id || S.mode !== 'solve' || !S.touched || S.touched === S.base) return;
+  const mine = S, touched = S.touched;
+  const body = JSON.stringify({ state: { ...S, summary: summary() }, tab: TAB, base: S.base });
+  saving = fetch('/api/save', { method: 'POST', body, keepalive: body.length < 60000 }).then(async r => {
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error);
+    if (d.conflict) { if (S === mine) { blocked = true; say('This puzzle has newer progress from another tab. Reload this page to continue from there.', true); } return; }
+    mine.base = touched;
+    if (S === mine) localStorage.setItem(KEY, JSON.stringify(S));
+  }).catch(() => say('Progress is saved in this browser only, because the app is not responding.', true)).finally(() => { saving = null; });
+  return saving;
+}
+for (const e of ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(e, () => { lastSeen = Date.now(); }, { passive: true });
+setInterval(() => {
+  const now = Date.now(), passed = Math.min(now - lastTick, 2000); lastTick = now;
+  if (blocked || S.mode !== 'solve' || !S.id || document.hidden || now - lastSeen > IDLE || isDone()) return;
+  S.ms += passed; unsavedMs += passed;
+  showProgress();
+  if (unsavedMs > 30e3) { touch(); localStorage.setItem(KEY, JSON.stringify(S)); }
+}, 1000);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { if (unsavedMs) touch(); store(); } else lastSeen = lastTick = Date.now();
+});
+const showProgress = () => { $('progress').textContent = S.id ? describe(summary()) : ''; };
+
 function load(p, mode) {
-  S = { width: p.width, height: p.height, cells: p.cells, ink: p.ink || {}, clues: p.clues || {}, title: p.title || '', author: p.author || '', solution: p.solution || null, mode: mode || S.mode };
+  S = { id: p.id || null, log: p.log || {}, ms: p.ms || 0, touched: p.touched || 0, base: p.base ?? null, width: p.width, height: p.height, cells: p.cells, ink: p.ink || {}, clues: p.clues || {}, title: p.title || '', author: p.author || '', solution: p.solution || null, mode: mode || S.mode };
   if (S.mode === 'set' && S.solution && !S.cells.some(c => c && c !== BLOCK)) S.cells = [...S.solution];
   layout();
   at = slots[0]?.cells[0] ?? 0; dir = slots[0]?.dir || 'A';
-  wrong.clear(); flagged.clear(); panel = {};
+  wrong.clear(); flagged.clear(); panel = {}; hintCache.clear(); blocked = false; unsavedMs = 0;
+  signature = sign();
+  $('helper').replaceChildren();                           // its clue box belongs to the previous puzzle
   $('title').value = S.title;
   setMode(S.mode);
 }
@@ -108,7 +168,7 @@ function draw() {
   }
 }
 
-function render() { draw(); helper(); save(); }
+function render() { draw(); helper(); save(); showProgress(); }
 
 function setMode(mode) {
   S.mode = mode;
@@ -184,7 +244,7 @@ function toggleBlock(i) {
   const kept = {};
   slots.forEach(s => { if (S.clues[s.id]) kept[s.cells[0] + s.dir] = S.clues[s.id]; });
   for (const k of new Set([i, $('symmetry').checked ? S.cells.length - 1 - i : i])) { S.cells[k] = to; delete S.ink[k]; }
-  S.solution = null;
+  S.solution = null; S.id = null;                         // a different puzzle from here on
   layout();
   S.clues = {};
   slots.forEach(s => { const c = kept[s.cells[0] + s.dir]; if (c) S.clues[s.id] = c; });
@@ -242,10 +302,49 @@ function answerRow(sol, s, open) {
 // Run a request for the current slot; results are dropped if the person has moved on
 async function ask(kind, name, body) {
   const s = slot();
+  if (kind === 'suggest' && inked(s).includes('.')) { logOf(s).seen = true; save(); }
   panel = { id: s.id, kind, loading: true }; const mine = panel; helper();
   try { mine.data = await api(name, body); } catch (e) { mine.error = e.message; }
   mine.loading = false;
   if (panel === mine) helper();
+}
+
+// Hints come from the server as a list of steps, each giving away a little more
+const hintCache = new Map();
+const answerOf = s => { const a = S.solution ? s.cells.map(k => S.solution[k]) : []; return a.every(Boolean) ? a.join('') : ''; };
+function hintsFor(s) {
+  const body = { text: S.clues[s.id]?.text || '', enum: enumOf(s), answer: answerOf(s) }, key = JSON.stringify(body);
+  if (!hintCache.has(key)) {
+    const entry = { loading: true };
+    hintCache.set(key, entry);
+    entry.ready = api('hints', body).then(d => Object.assign(entry, d), e => { entry.error = e.message; hintCache.delete(key); }).finally(() => { entry.loading = false; });
+  }
+  return hintCache.get(key);
+}
+async function nextHint(s) {
+  const mine = S, h = hintsFor(s);
+  if (h.loading) { panel = { id: s.id, loading: true }; helper(); await h.ready; }
+  if (S !== mine) return;
+  if (slot() === s) panel = h.error ? { id: s.id, error: h.error } : {};
+  if (!h.error) {
+    const log = logOf(s);
+    log.hints = Math.min((log.hints || 0) + 1, h.steps.length);
+    if (log.hints === h.steps.length) log.seen = true;
+  }
+  render();
+}
+function hintList(s, h, shown) {
+  const list = el('ol', { className: 'hints', ariaLabel: 'Hints' }, ...h.steps.slice(0, shown).map((x, i) => {
+    if (i < h.steps.length - 1) return el('li', {}, el('h3', { textContent: x.title }), el('p', { textContent: x.text }));
+    const use = el('button', { type: 'button', textContent: 'Enter' });
+    use.onclick = () => enter(s, x.text.toLowerCase());
+    return el('li', {}, el('h3', { textContent: x.title }), el('div', { className: 'reveal' }, el('strong', { textContent: x.text }), use),
+      ...(x.note ? [el('p', { textContent: x.note }), el('small', { textContent: 'The note is from the blog: * anagram, <= reversed, {A{B}C} one piece inside another, ~ sounds like, [T] hidden, [DD] double definition, [CD] cryptic definition. Small letters are left out.' })] : []));
+  }));
+  if (h.source !== 'blog') list.append(el('li', {}, el('small', { textContent: h.source === 'guess'
+    ? 'This puzzle has no stored solution. These hints follow the solver’s best guess, so they may be wrong.'
+    : 'There are no blog notes for this clue. These hints are the solver’s own reading, so they may be wrong.' })));
+  return list;
 }
 
 function helper() {
@@ -273,13 +372,19 @@ function helper() {
   const button = (label, fn, primary, disabled) => { const b = el('button', { type: 'button', textContent: label, className: primary ? 'primary' : '', disabled: disabled || panel.loading }); b.onclick = fn; row.append(b); };
   const clue = () => ({ text: S.clues[s.id]?.text || '', enum: enumOf(s) });
   if (S.mode === 'solve') {
-    button('Suggest answers', () => ask('suggest', 'clue', { ...clue(), pattern: inked(s) }), true);
+    const shown = S.log[s.id]?.hints || 0, h = shown ? hintsFor(s) : null;
+    if (h?.loading && !panel.loading) h.ready.then(() => { if (slot() === s) helper(); });
+    const steps = h?.steps;
+    if (!steps || shown < steps.length) button(!shown ? 'Hint' : steps && shown === steps.length - 1 ? 'Show the answer' : 'Next hint', () => nextHint(s), true, !text);
+    button('Suggest answers', () => ask('suggest', 'clue', { ...clue(), pattern: inked(s) }), false, !text);
+    if (steps) form.hints = hintList(s, h, shown); else form.hints = null;
     if (full) button(`Explain ${word.toUpperCase()}`, () => ask('explain', 'explain', { ...clue(), answer: word }));
   } else if (full) {
     button('Test this clue', () => ask('test', 'test', { ...clue(), answer: word }), true);
     button('Wordplay ideas', () => ask('ideas', 'ideas', { answer: word }));
   } else button('Find words that fit', () => ask('options', 'options', { puzzle: payload(true), slot: s.id }), true);
   body.append(row);
+  if (S.mode === 'solve' && form.hints) body.append(form.hints);
 
   if (panel.loading) body.append(el('p', { className: 'empty', textContent: 'Working on it…' }));
   else if (panel.error) body.append(el('p', { textContent: panel.error }));
@@ -346,6 +451,7 @@ $('solve-grid').onclick = e => working(e.target, 'Solving…', async () => {
       panel = {}; render(); say(u.stage);
       if (u.type === 'result') {
         finished = true;
+        slots.forEach(s => { if (inked(s).includes('.')) logOf(s).seen = true; }); save();
         const all = Object.values(u.answers), sure = all.filter(a => a.confidence >= .6).length;
         say(`${sure} answers look right. ${slots.length - sure} are guesses, shown in orange italics where no confident answer crosses them.`);
       }
@@ -358,6 +464,7 @@ $('check-letters').onclick = () => {
   if (!S.solution) return say('This puzzle has no stored solution to check against.');
   wrong = new Set(S.cells.flatMap((c, i) => c && c !== BLOCK && S.solution[i] && c !== S.solution[i] ? [i] : []));
   const left = S.cells.filter(c => !c).length;
+  if (isDone()) { store(); showProgress(); }
   say(wrong.size ? `${wrong.size} letter${wrong.size > 1 ? 's are' : ' is'} wrong.` : left ? `No mistakes so far. ${left} squares to go.` : 'All correct.');
   draw();
 };
@@ -391,11 +498,42 @@ $('file').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   const r = await fetch('/api/import', { method: 'POST', body: f }).catch(() => null), d = r && await r.json();
   if (!r?.ok) return say(d?.error || 'The solver is not responding. Check that it is still running', true);
-  load(d.puzzle); say(`Opened ${f.name}`);
+  await store();
+  const { state } = await api('progress', { id: d.puzzle.id }).catch(() => ({}));
+  if (state) load({ ...state, base: state.touched }, 'solve'); else load(d.puzzle);
+  say(state ? 'Picked up where you left off.' : `Opened ${f.name}`);
 };
+// The library: every rebuilt puzzle, and anything else with saved progress
+let library = [];
+function showLibrary() {
+  const words = $('library-find').value.toLowerCase().split(/\s+/).filter(Boolean);
+  const found = library.filter(p => words.every(w => `${p.title} ${p.date} ${p.author}`.toLowerCase().includes(w)));
+  $('library-list').replaceChildren(...found.slice(0, 200).map(p => {
+    const b = el('button', { type: 'button' }, el('span', { textContent: p.title }), el('small', { textContent: p.date }),
+      el('small', { textContent: p.author }), el('small', { textContent: p.summary ? describe(p.summary) : '' }));
+    b.onclick = () => { $('library-dialog').close(); openPuzzle(p.id); };
+    return el('li', {}, b);
+  }), ...(found.length > 200 ? [el('li', { className: 'empty', textContent: `and ${found.length - 200} more. Type above to find one.` })] : []),
+    ...(found.length ? [] : [el('li', { className: 'empty', textContent: library.length ? 'No puzzle matches.' : 'No puzzles yet. Run tools/harvest_hindu.py and tools/rebuild_grids.py first.' })]));
+}
+async function openPuzzle(id) {
+  try {
+    await store();
+    const { puzzle } = await api('open', { id });
+    load({ ...puzzle, base: puzzle.touched ?? null }, 'solve');
+    say(puzzle.touched ? 'Picked up where you left off.' : ''); focusKeys();
+  } catch (e) { say(e.message, true); }
+}
+$('library').onclick = async () => {
+  try { await store(); library = (await api('library', {})).puzzles; } catch (e) { return say(e.message, true); }
+  $('library-find').value = ''; showLibrary(); $('library-dialog').showModal();
+};
+$('library-find').oninput = showLibrary;
+$('library-find').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('library-list').querySelector('button')?.click(); } };
+
 $('sample').onclick = async () => {
   if (S.cells.some(c => c && c !== BLOCK) && !confirm('Replace the puzzle on screen with the sample?')) return;
-  try { load((await api('sample', {})).puzzle, 'solve'); say(''); } catch (e) { say(e.message, true); }
+  try { await store(); load((await api('sample', {})).puzzle, 'solve'); say(''); } catch (e) { say(e.message, true); }
 };
 async function download(kind) {
   const puzzle = payload(true);
@@ -432,6 +570,12 @@ $('paste-dialog').onclose = e => {
 (async () => {
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(KEY)); } catch { /* unreadable save: start fresh */ }
-  if (saved?.cells?.length) load(saved, saved.mode);
+  if (saved?.cells?.length) {
+    // The server's copy wins if something else has saved since this browser last did
+    const { state } = saved.id ? await api('progress', { id: saved.id }).catch(() => ({})) : {};
+    if (state && state.touched > (saved.base || 0) && state.touched !== saved.touched) load({ ...state, base: state.touched }, 'solve');
+    else load(state ? { ...saved, base: state.touched } : saved, saved.mode);
+    if (S.touched !== S.base) store();
+  }
   else try { load((await api('sample', {})).puzzle, 'solve'); } catch (e) { say(e.message, true); }
 })();

@@ -24,8 +24,9 @@ Learning comes first because it feeds the other two. You can't judge a clue, or 
 
 **To build in the app:**
 
-- [ ] Hint button that follows the ladder. The harvested notes already mark most definitions and explain the wordplay.
-- [ ] Record for each clue: solved or not, hints used, time taken and wordplay type. Keep it in `data/`, out of git.
+- [x] Hint button that follows the ladder. The harvested notes already mark most definitions and explain the wordplay.
+- [x] Save progress for each puzzle: answers, hints used and time spent. Kept in `data/progress/`, out of git.
+- [ ] Add the wordplay type to that record.
 - [ ] Practice by type, for example ten anagrams or ten containers.
 - [ ] Weekly review of the types missed most often.
 

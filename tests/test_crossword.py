@@ -136,3 +136,34 @@ def test_reads_answers_added_later():
     from tools.harvest_hindu import late_answer
     assert late_answer('?L?A? (Addendum - CLEAR {C}{LEAR})', 5)[0] == 'CLEAR'
     assert late_answer('?L?A? (Addendum - BREAD)', 5) is None
+
+
+def test_hints_give_the_answer_last(monkeypatch):
+    from crossword import hints
+    monkeypatch.setattr(hints, 'notes', lambda: {})
+    d = hints.hints('Spin broken shingle', (7,), 'english')
+    assert d['source'] == 'solver' and d['types'] == ['anagram']
+    assert d['steps'][0]['text'] == 'At the start of the clue.' and d['steps'][-1]['text'] == 'ENGLISH'
+    assert not any('english' in s['text'].lower() for s in d['steps'][:-1])
+
+
+@pytest.mark.parametrize('note, types', [
+    ('*', ['anagram']), ('[T]', ['hidden']), ('[DD]', ['double definition']), ('{FRE{SAME<=}ON}', ['container', 'reversal']),
+    ('{CHA}{Gin}{ALL}', ['selection', 'charade']), ('yEGGS', ['deletion']), ('{A} in {BC}', ['container', 'charade']),
+])
+def test_reads_blog_notes(note, types):
+    from crossword.hints import pieces, wordplay_types
+    assert wordplay_types(note) == types
+    assert pieces('{FRE{SAME<=}ON}') == ['SAME', 'FREON']
+
+
+def test_progress_is_kept_and_never_overwritten_by_a_stale_tab(monkeypatch, tmp_path):
+    from crossword import progress
+    monkeypatch.setattr(progress, 'SAVED', tmp_path)
+    state = dict(id='hindu-1', touched=5, cells=['a'])
+    assert not progress.save(state, 'one', None)['conflict'] and progress.load('hindu-1')['cells'] == ['a']
+    assert not progress.save(dict(state, touched=6), 'one', None)['conflict']
+    assert progress.save(dict(state, touched=9), 'two', 5)['conflict'] and progress.load('hindu-1')['touched'] == 6
+    assert not progress.save(dict(state, touched=9), 'two', 6)['conflict']
+    with pytest.raises(ValueError):
+        progress.load('../../etc/passwd')
