@@ -2,6 +2,8 @@
 
 A cryptic crossword solver and setter. The user mostly solves The Hindu's crosswords, so accuracy on Hindu clues matters most.
 
+Read `docs/plan.md` for the goals and their order, and `docs/findings.md` before proposing solver changes.
+
 ## Where things are
 
 - `crossword/`: the current app (Python 3.11+). **Work here.** The Readme has a table of what each file does.
@@ -14,7 +16,7 @@ A cryptic crossword solver and setter. The user mostly solves The Hindu's crossw
 
 	pip install -e '.[test]'
 	python tools/fetch_clues.py       # recommended: 125 MB of past clues
-	python tools/harvest_hindu.py     # recommended: a year of Hindu clues
+	python tools/harvest_hindu.py --posts 1900    # recommended: Hindu clues since May 2022
 	python -m crossword build-data    # required: writes data/lexicon.pickle
 	python -m crossword serve         # http://localhost:8080
 
@@ -29,7 +31,7 @@ Run `build-data` again after changing `build_data.py`, `raw_data/`, `indicators/
 	python -m tests.solve_sample      # whole sample grid, about 20 seconds
 	python -m tests.benchmark --csv data/harvest/hindu_test.csv --sample 200    # about 2 minutes
 
-After changing the engine, ranking, lexicon or grid solver, run all four and report the scores before and after. With 200 clues, a difference of a few points can be chance. Scores at the time of writing, with past clues learned: Hindu 43% right first time and 73% in the top 25; sample grid 32 of 32 answers.
+After changing the engine, ranking, lexicon or grid solver, run all four and report the scores before and after. With 200 clues, a difference of a few points can be chance. Scores at the time of writing, with past clues learned: Hindu 48% right first time and 77% in the top 25 on 600 clues (43% and 73% on the 200-clue sample above, before the older clues were added); sample grid 32 of 32 answers.
 
 After changing the interface, try it in a browser at desktop and phone widths.
 
@@ -54,6 +56,6 @@ After changing the interface, try it in a browser at desktop and phone widths.
 
 - About a quarter of unseen Hindu clues don't have the answer in the top 25. Unknown definitions have been the main cause.
 - Whole Hindu grids: 83% of answers right on 8 unseen puzzles from `data/puzzles/`. Only about half of the harvested puzzles can be rebuilt.
-- `harvest_hindu.py` never refreshes its cached pages, so a second run finds no new puzzles.
+- `harvest_hindu.py` never refreshes its cached pages, so a second run finds no new puzzles. A run without `--posts 1900` drops the older clues from training.
 - Clues that refer to other clues, spoonerisms and purely cryptic definitions are weak.
 - Without the downloaded clues, the sample grid reaches only 26 of 32 answers.

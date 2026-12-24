@@ -2,6 +2,8 @@
 
 A web app for solving and setting cryptic crosswords, in `crossword/` (Python 3.11+). It is built on the word lists, indicators and test clues of [Robin Deits' original clue solver](https://github.com/rdeits/cryptics).
 
+See [the plan](docs/plan.md) for where this is going, and [the findings](docs/findings.md) for test results and related research.
+
 ## Run it
 
 	pip install -e .
@@ -11,7 +13,7 @@ A web app for solving and setting cryptic crosswords, in `crossword/` (Python 3.
 Recommended: let it learn from past clues first, then build. Accuracy on unseen Hindu clues rises from about 1 in 4 right first time to more than 2 in 5.
 
 	python tools/fetch_clues.py       # George Ho's dataset, 125 MB
-	python tools/harvest_hindu.py     # a year of The Hindu, from a blog's public feed
+	python tools/harvest_hindu.py --posts 1900    # The Hindu since May 2022, from a blog's public feed
 	python -m crossword build-data
 
 One clue from the command line:
@@ -47,14 +49,14 @@ Scores with past clues learned:
 
 | Clues, with no crossing letters | Right first time | In the top 25 |
 | --- | --- | --- |
-| The Hindu, 200 clues from October 2026 on, never learned from | 43% | 73% |
+| The Hindu, 600 clues from October 2026 on, never learned from | 48% | 77% |
 | Sample puzzle | 72% | 91% |
 
-To repeat the Hindu test, run `python tools/harvest_hindu.py`, which keeps puzzles from `--split` (2026-10-01) on in `hindu_test.csv` and earlier ones in `hindu_dev.csv`. `build-data` learns only from `hindu_dev.csv`, and `tools/fit_weights.py` refits the ranking on it.
+To repeat the Hindu test, run `python tools/harvest_hindu.py --posts 1900`, which keeps puzzles from `--split` (2026-10-01) on in `hindu_test.csv` and earlier ones in `hindu_dev.csv`. `build-data` learns only from `hindu_dev.csv`, and `tools/fit_weights.py` refits the ranking on it.
 
 ### Whole Hindu puzzles
 
-`python tools/rebuild_grids.py` works out the grids of the harvested Hindu puzzles from their clue numbers and answers. It takes about a minute, downloads nothing, and writes `.ipuz` files to `data/puzzles/`; use Open in the app to play them. On 8 puzzles from October 2026 on, never learned from, the solver got 188 of 226 answers (83%) from empty grids.
+`python tools/rebuild_grids.py` works out the grids of the harvested Hindu puzzles from their clue numbers and answers. It takes about 9 minutes for 1,900 posts, downloads nothing, and writes `.ipuz` files to `data/puzzles/`; use Open in the app to play them. On 8 puzzles from October 2026 on, never learned from, the solver got 188 of 226 answers (83%) from empty grids.
 
 ### Past clues and copyright
 
