@@ -66,7 +66,7 @@ To repeat the Hindu test, run `python tools/harvest_hindu.py --posts 1900`, whic
 
 	python tools/import_pdf.py ~/Downloads/14983.pdf
 
-This adds a printed Hindu crossword to the Puzzles list. It needs poppler (`brew install poppler`). The blog usually adds the answers later the same day; run `python tools/harvest_hindu.py --posts 1900` and then import the PDF again to add them, along with full hints. Progress on the puzzle is kept.
+This adds a printed Hindu crossword to the Puzzles list. If you also have the printed solution, add `--answers ~/Downloads/14983-soln.pdf`. It needs poppler (`brew install poppler`). The blog usually adds the answers later the same day; run `python tools/harvest_hindu.py --posts 1900` and then import the PDF again to add them, along with full hints. Progress on the puzzle is kept.
 
 ### Past clues and copyright
 

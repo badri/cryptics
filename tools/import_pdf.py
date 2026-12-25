@@ -1,10 +1,10 @@
 """Turn a printed Hindu crossword PDF into a puzzle for the app.
 
-    python tools/import_pdf.py ~/Downloads/14983.pdf
+    python tools/import_pdf.py ~/Downloads/14983.pdf [--answers ~/Downloads/14983-soln.pdf]
 
 Needs poppler (brew install poppler). Reads the blocks from the picture of the grid and the
-clues from the text, then checks that the numbers and lengths of the two agree. If the puzzle
-has been harvested from the blog, its answers are added. Writes data/puzzles/hindu-<number>.ipuz.
+clues from the text, then checks that the numbers and lengths of the two agree. Answers come
+from a printed solution if given, or else from the blog harvest. Writes data/puzzles/hindu-<number>.ipuz.
 """
 import argparse
 import csv
@@ -113,6 +113,27 @@ def read(pdf):
         datetime.strptime(printed[1], '%d/%m/%Y').date().isoformat() if printed else ''
 
 
+def printed_answers(p, pdf):
+    """Fill p.solution from a PDF of the same grid with its letters in."""
+    page, n = picture(pdf), p.width
+    left, top, right, bottom = grid_box(page)
+    if [c == BLOCK for c in blocks(page, (left, top, right, bottom), n)] != [c == BLOCK for c in p.cells]:
+        raise SystemExit('The solution PDF has a different grid')
+    grid = list(p.cells)
+    text = run('pdftotext', '-bbox', '-l', '1', str(pdf), '-').decode()
+    for m in re.finditer(r'xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">([A-Z])</word', text):
+        x0, y0, x1, y1 = (float(v) * 150 / 72 for v in m.groups()[:4])       # points to picture pixels
+        q = int(((x0 + x1) / 2 - left) * n / (right - left) // 1)
+        r = int(((y0 + y1) / 2 - top) * n / (bottom - top) // 1)
+        if 0 <= q < n and 0 <= r < n:
+            if grid[r * n + q] != '':
+                raise SystemExit(f'Row {r + 1}, column {q + 1} of the solution holds two letters or a block')
+            grid[r * n + q] = m[5].lower()
+    if '' in grid:
+        raise SystemExit(f'The solution PDF leaves {grid.count("")} squares empty')
+    p.solution = grid
+
+
 def add_answers(p, number):
     """Fill p.solution from the harvest; False unless every answer is there and they all cross."""
     path = ROOT / 'data' / 'harvest' / 'hindu.csv'
@@ -137,10 +158,13 @@ def add_answers(p, number):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('pdf', type=Path)
+    ap.add_argument('--answers', type=Path, help='a PDF of the same grid, filled in')
     a = ap.parse_args()
     p, number, date = read(a.pdf)
     p.title = f'The Hindu Cryptic {number}'
-    solved = add_answers(p, number)
+    if a.answers:
+        printed_answers(p, a.answers)
+    solved = bool(p.solution) or add_answers(p, number)
     out = ROOT / 'data' / 'puzzles' / f'hindu-{re.sub("[^0-9a-z]+", "-", number.lower())}.ipuz'
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(dict(to_ipuz(p), date=date)), 'utf-8')
