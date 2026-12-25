@@ -186,3 +186,10 @@ def test_late_answers_reach_a_started_puzzle(monkeypatch, tmp_path):
     (tmp_path / 'hindu-1.ipuz').write_text(json.dumps(to_ipuz(p)), 'utf-8')
     progress.save(dict(p.to_dict(), id='hindu-1', solution=None, touched=1), 'one', None)
     assert progress.load('hindu-1')['solution'] == p.solution
+
+
+def test_first_hint_is_never_the_answer(monkeypatch):
+    from crossword import hints
+    monkeypatch.setattr(hints, 'notes', lambda: {})
+    d = hints.hints('Purple table sings quietly', (5,), 'zebra')
+    assert [s['title'] for s in d['steps']][-2:] == ['The first letter', 'The answer']

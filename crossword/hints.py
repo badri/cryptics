@@ -140,6 +140,9 @@ def _ladder(clue, answer, definition, types, steps, blocks, last):
         add('A building block', f'“{s["clue"]}” gives {s["out"]}.')
     elif spare and 'double definition' not in types:
         add('A building block', f'One of the pieces is {max(spare, key=len)}.')
+    if len(out) < 2:                 # never go straight to the answer when little is known
+        add('The first letter', f'It starts with {answer[0].upper()}. There is no reliable explanation for this clue yet.'
+            if not out else f'It starts with {answer[0].upper()}.')
     out.append(dict(title='The answer', **last))
     return out
 
