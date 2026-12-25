@@ -1,19 +1,14 @@
 :root {
   color-scheme: light dark;
-  --paper: #f3f5f4; --panel: #ffffff; --ink: #17211f; --soft: #5a6864; --line: #cfd7d4;
-  --block: #17211f; --accent: #0b6b5d; --on-accent: #ffffff;
-  --cell: #ffffff; --word: #d3ebe5; --cursor: #f6c945; --cursor-ink: #17211f;
-  --pencil: #3d6fb0; --doubt: #a2521d; --bad: #b3261e;
+  --paper: light-dark(#f3f5f4, #121816); --panel: light-dark(#ffffff, #1b2321); --ink: light-dark(#17211f, #e6edea); --soft: light-dark(#5a6864, #9dada8); --line: light-dark(#cfd7d4, #36423e);
+  --block: light-dark(#17211f, #050807); --accent: light-dark(#0b6b5d, #63c7b4); --on-accent: light-dark(#ffffff, #08201b);
+  --cell: light-dark(#ffffff, #26302d); --word: light-dark(#d3ebe5, #1f4d44); --cursor: light-dark(#f6c945, #e0b232); --cursor-ink: light-dark(#17211f, #17211f);
+  --pencil: light-dark(#3d6fb0, #93bdf2); --doubt: light-dark(#a2521d, #eba272); --bad: light-dark(#b3261e, #ff8f86);
   font: 16px/1.45 "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --hand: "Bradley Hand", "Segoe Print", "Chalkboard SE", "Comic Sans MS", cursive;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #121816; --panel: #1b2321; --ink: #e6edea; --soft: #9dada8; --line: #36423e;
-    --block: #050807; --accent: #63c7b4; --on-accent: #08201b;
-    --cell: #26302d; --word: #1f4d44; --cursor: #e0b232;
-    --pencil: #93bdf2; --doubt: #eba272; --bad: #ff8f86;
-  }
-}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--paper); color: var(--ink); }
 button, input, select, textarea { font: inherit; color: inherit; }
@@ -59,7 +54,7 @@ main {
 .cell.doubt { color: var(--doubt); font-weight: 400; font-style: italic; }
 .cell.wrong { box-shadow: inset 0 0 0 3px var(--bad); }
 .cell.flag { box-shadow: inset 0 0 0 2px var(--doubt); }
-.cell span { transform: translateY(9%); }
+.cell span { transform: translateY(9%); font-family: var(--hand); font-size: 1.2em; font-weight: 700; }
 .cell i { position: absolute; top: 4%; left: 6%; font-style: normal; line-height: 1; font-size: max(8px, calc(24cqw / var(--w))); font-weight: 400; }
 #keys { position: absolute; width: 1px; height: 1px; opacity: 0; padding: 0; border: 0; font-size: 16px; pointer-events: none; }
 #grid-wrap:focus-within #grid { outline: 3px solid var(--accent); outline-offset: 2px; }
