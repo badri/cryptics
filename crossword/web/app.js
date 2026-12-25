@@ -566,6 +566,18 @@ $('paste-dialog').onclose = e => {
   say(`Added ${added} clues.` + (unknown.length ? ` The grid has no ${unknown.map(u => u.slice(0, -1) + (u.endsWith('A') ? ' across' : ' down')).join(', ')}; check the blocks.` : ''), unknown.length > 0);
 };
 
+// -- light and dark ---------------------------------------------------------
+// Follows the computer's setting until the button is used
+const system = matchMedia('(prefers-color-scheme: dark)');
+const isDark = () => { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : system.matches; };
+const labelTheme = () => { $('theme').textContent = isDark() ? 'Light' : 'Dark'; $('theme').ariaLabel = `Switch to ${isDark() ? 'light' : 'dark'} colours`; };
+$('theme').onclick = () => {
+  const to = isDark() ? 'light' : 'dark';
+  document.documentElement.dataset.theme = to; localStorage.setItem('cryptic-theme', to); labelTheme();
+};
+system.onchange = labelTheme;
+labelTheme();
+
 // -- start ------------------------------------------------------------------
 (async () => {
   let saved = null;

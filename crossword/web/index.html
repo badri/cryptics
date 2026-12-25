@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cryptic crossword</title>
+<script>try { document.documentElement.dataset.theme = localStorage.getItem('cryptic-theme') || ''; } catch { /* follow the system */ }</script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -20,6 +21,7 @@
     <button id="sample">Sample</button>
     <button id="save-ipuz">Save</button>
     <button id="save-puz">Export .puz</button>
+    <button id="theme"></button>
     <input type="file" id="file" accept=".puz,.ipuz,.json" hidden>
   </div>
 </header>
