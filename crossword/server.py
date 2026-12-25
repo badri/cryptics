@@ -13,6 +13,7 @@ from .text import letters
 
 WEB = Path(__file__).parent / 'web'
 SAMPLE = Path(__file__).resolve().parent.parent / 'sample_puzzles' / 'kegler_cryptic_1.puz'
+HAND = progress.DATA / 'hand.ttf'      # optional: the player's own font for grid letters
 TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css'}
 MAX_BODY = 2_000_000
 
@@ -123,6 +124,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         name = self.path.split('?')[0].lstrip('/') or 'index.html'
+        if name == 'hand.ttf' and HAND.exists():
+            return self.send(200, HAND.read_bytes(), 'font/ttf')
         path = WEB / name
         if '/' in name or path.suffix not in TYPES or not path.is_file():
             return self.send(404, dict(error='Not found'))

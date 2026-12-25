@@ -6,8 +6,9 @@
   --pencil: light-dark(#3d6fb0, #93bdf2); --doubt: light-dark(#a2521d, #eba272); --bad: light-dark(#b3261e, #ff8f86);
   --news: "Times New Roman", Times, "Liberation Serif", serif;
   font: 18px/1.35 var(--news);
-  --hand: "Bradley Hand", "Segoe Print", "Chalkboard SE", "Comic Sans MS", cursive;
+  --hand: "Own Hand", "Bradley Hand", "Segoe Print", "Chalkboard SE", "Comic Sans MS", cursive;
 }
+@font-face { font-family: "Own Hand"; src: url("hand.ttf"); }     /* data/hand.ttf, if there is one */
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
 * { box-sizing: border-box; }
@@ -56,7 +57,7 @@ main {
 .cell.doubt { color: var(--doubt); font-weight: 400; font-style: italic; }
 .cell.wrong { box-shadow: inset 0 0 0 3px var(--bad); }
 .cell.flag { box-shadow: inset 0 0 0 2px var(--doubt); }
-.cell span { transform: translateY(9%); font-family: var(--hand); font-size: 1.2em; font-weight: 700; }
+.cell span { transform: translateY(9%); font-family: var(--hand); font-size: 1.2em; font-size-adjust: cap-height .7; font-weight: 700; }
 .cell i { position: absolute; top: 4%; left: 6%; font-style: normal; line-height: 1; font-size: max(9px, calc(26cqw / var(--w))); font-weight: 400; }
 #keys { position: absolute; width: 1px; height: 1px; opacity: 0; padding: 0; border: 0; font-size: 16px; pointer-events: none; }
 #grid-wrap:focus-within #grid { outline: 3px solid var(--accent); outline-offset: 2px; }

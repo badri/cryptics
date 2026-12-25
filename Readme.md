@@ -26,6 +26,8 @@ One clue from the command line:
 
 **Learn.** Puzzles lists every puzzle in `data/puzzles/`. Each has its own address, such as `http://localhost:8080/#hindu-14982`, to bookmark. Hint reveals a clue one step at a time: where the definition is, the type of clue, the definition, the signal word, a building block, and finally the answer. Hints come from the harvested blog notes; without a note they are the solver's own reading, and say so. Progress, hints used and time spent are saved for each puzzle in `data/progress/`. The clock stops when the page is hidden or untouched for five minutes.
 
+To write grid letters in a font of your own, save it as `data/hand.ttf`.
+
 **Set.** Start from a symmetrical pattern or draw one, type the words you want, and autofill the rest. For each answer it offers definitions and wordplay ideas, and "Test this clue" shows whether the solver can crack your clue and how it reads it.
 
 ## How it works
