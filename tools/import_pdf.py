@@ -134,13 +134,18 @@ def printed_answers(p, pdf):
     p.solution = grid
 
 
-def add_answers(p, number):
-    """Fill p.solution from the harvest; False unless every answer is there and they all cross."""
+def harvested(number):
+    """This puzzle's rows from the blog harvest, if any."""
     path = ROOT / 'data' / 'harvest' / 'hindu.csv'
     if not path.exists():
-        return False
+        return []
     with open(path, encoding='utf-8', newline='') as f:
-        answers = {r['number']: r['answer'].lower() for r in csv.DictReader(f) if r['puzzle'] == number}
+        return [r for r in csv.DictReader(f) if r['puzzle'] == number]
+
+
+def add_answers(p, rows):
+    """Fill p.solution from the harvest; False unless every answer is there and they all cross."""
+    answers = {r['number']: r['answer'].lower() for r in rows}
     grid = list(p.cells)
     for s in p.slots():
         word = answers.get(s.id, '')
@@ -164,7 +169,9 @@ def main():
     p.title = f'The Hindu Cryptic {number}'
     if a.answers:
         printed_answers(p, a.answers)
-    solved = bool(p.solution) or add_answers(p, number)
+    rows = harvested(number)
+    solved = bool(p.solution) or add_answers(p, rows)
+    date = rows[0]['date'] if rows else date             # the PDF only says when it was printed
     out = ROOT / 'data' / 'puzzles' / f'hindu-{re.sub("[^0-9a-z]+", "-", number.lower())}.ipuz'
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(dict(to_ipuz(p), date=date)), 'utf-8')
