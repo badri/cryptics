@@ -60,7 +60,7 @@ const payload = pencil => ({ ...S, cells: S.cells.map((c, i) => c === BLOCK || p
 // S.log[slot id]: { hints: how many were shown, seen: the answer was given away, at: S.ms when first filled }
 // S.ms: time spent. S.touched: last change here. S.base: the last version known to be stored by the server.
 const TAB = Math.random().toString(36).slice(2, 12), IDLE = 5 * 60e3;
-let signature = '', saveTimer, saving = null, blocked = false, lastSeen = Date.now(), lastTick = Date.now(), unsavedMs = 0;
+let linked = false, signature = '', saveTimer, saving = null, blocked = false, lastSeen = Date.now(), lastTick = Date.now(), unsavedMs = 0;
 const logOf = s => S.log[s.id] ||= {};
 const sign = () => JSON.stringify([S.cells, S.ink, S.log, S.clues]);
 const isFull = s => s.cells.every(k => S.cells[k]);
@@ -122,6 +122,10 @@ function load(p, mode) {
   at = slots[0]?.cells[0] ?? 0; dir = slots[0]?.dir || 'A';
   wrong.clear(); flagged.clear(); panel = {}; hintCache.clear(); blocked = false; unsavedMs = 0;
   signature = sign();
+  document.title = S.title || 'Cryptic crossword';
+  // Each puzzle has its own address, such as /#hindu-14982
+  if (location.hash.slice(1) !== (S.id || '')) history[linked ? 'pushState' : 'replaceState'](null, '', S.id ? '#' + S.id : location.pathname);
+  linked = true;
   $('helper').replaceChildren();                           // its clue box belongs to the previous puzzle
   $('title').value = S.title;
   setMode(S.mode);
@@ -522,7 +526,10 @@ async function openPuzzle(id) {
     const { puzzle } = await api('open', { id });
     load({ ...puzzle, base: puzzle.touched ?? null }, 'solve');
     say(puzzle.touched ? 'Picked up where you left off.' : ''); focusKeys();
-  } catch (e) { say(e.message, true); }
+  } catch (e) {
+    say(e.message, true);
+    history.replaceState(null, '', S.id ? '#' + S.id : location.pathname);
+  }
 }
 $('library').onclick = async () => {
   try { await store(); library = (await api('library', {})).puzzles; } catch (e) { return say(e.message, true); }
@@ -578,8 +585,11 @@ $('theme').onclick = () => {
 system.onchange = labelTheme;
 labelTheme();
 
+addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id && id !== S.id) openPuzzle(id); });
+
 // -- start ------------------------------------------------------------------
 (async () => {
+  const wanted = location.hash.slice(1);
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(KEY)); } catch { /* unreadable save: start fresh */ }
   if (saved?.cells?.length) {
@@ -589,5 +599,6 @@ labelTheme();
     else load(state ? { ...saved, base: state.touched, solution: saved.solution || state.solution } : saved, saved.mode);
     if (S.touched !== S.base) store();
   }
-  else try { load((await api('sample', {})).puzzle, 'solve'); } catch (e) { say(e.message, true); }
+  else if (!wanted) try { load((await api('sample', {})).puzzle, 'solve'); } catch (e) { say(e.message, true); }
+  if (wanted && wanted !== S.id) { linked = false; await openPuzzle(wanted); }
 })();

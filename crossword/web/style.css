@@ -1,10 +1,11 @@
 :root {
   color-scheme: light dark;
-  --paper: light-dark(#f3f5f4, #121816); --panel: light-dark(#ffffff, #1b2321); --ink: light-dark(#17211f, #e6edea); --soft: light-dark(#5a6864, #9dada8); --line: light-dark(#cfd7d4, #36423e);
-  --block: light-dark(#17211f, #050807); --accent: light-dark(#0b6b5d, #63c7b4); --on-accent: light-dark(#ffffff, #08201b);
-  --cell: light-dark(#ffffff, #26302d); --word: light-dark(#d3ebe5, #1f4d44); --cursor: light-dark(#f6c945, #e0b232); --cursor-ink: light-dark(#17211f, #17211f);
+  --paper: light-dark(#f5f1e6, #171614); --panel: light-dark(#fbf8f0, #201f1c); --ink: light-dark(#1a1917, #ebe6da); --soft: light-dark(#625d52, #a9a294); --line: light-dark(#cdc5b2, #413e37);
+  --block: light-dark(#1a1917, #060605); --accent: light-dark(#0b6b5d, #63c7b4); --on-accent: light-dark(#ffffff, #08201b);
+  --cell: light-dark(#fffdf8, #2e2c28); --word: light-dark(#d3ebe5, #1f4d44); --cursor: light-dark(#f6c945, #e0b232); --cursor-ink: light-dark(#17211f, #17211f);
   --pencil: light-dark(#3d6fb0, #93bdf2); --doubt: light-dark(#a2521d, #eba272); --bad: light-dark(#b3261e, #ff8f86);
-  font: 16px/1.45 "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --news: "Times New Roman", Times, "Liberation Serif", serif;
+  font: 18px/1.35 var(--news);
   --hand: "Bradley Hand", "Segoe Print", "Chalkboard SE", "Comic Sans MS", cursive;
 }
 :root[data-theme="light"] { color-scheme: light; }
@@ -20,16 +21,17 @@ button:hover { border-color: var(--accent); }
 button:disabled { opacity: .55; cursor: default; }
 button.primary, button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 :focus-visible { outline: 3px solid var(--cursor); outline-offset: 1px; }
-h2 { font-size: 1rem; margin: 0 0 .4rem; }
+h2 { font-size: 1.1rem; margin: 0 0 .4rem; }
+.clues h2 { text-transform: uppercase; letter-spacing: .06em; border-top: 3px double var(--ink); padding-top: .4rem; }
 
 header {
   display: flex; flex-wrap: wrap; gap: .75rem; align-items: center;
-  padding: .75rem 1.25rem; border-bottom: 1px solid var(--line); background: var(--panel);
+  padding: .75rem 1.25rem; border-bottom: 4px double var(--ink); background: var(--paper);
 }
 .modes { display: flex; }
 .modes button:first-child { border-radius: 6px 0 0 6px; }
 .modes button:last-child { border-radius: 0 6px 6px 0; border-left: 0; }
-#title { flex: 1 1 12rem; min-width: 0; border: 1px solid transparent; background: none; font-size: 1.15rem; font-weight: 600; padding: .3rem .4rem; border-radius: 6px; }
+#title { flex: 1 1 12rem; min-width: 0; border: 1px solid transparent; background: none; font-size: 1.6rem; font-weight: 700; letter-spacing: -.01em; padding: .3rem .4rem; border-radius: 6px; }
 #title:hover { border-color: var(--line); }
 .files { display: flex; flex-wrap: wrap; gap: .4rem; }
 
@@ -37,7 +39,7 @@ main {
   display: grid; gap: 1.5rem; padding: 1.25rem; max-width: 1500px; margin: auto; align-items: start;
   grid-template-columns: minmax(0, 5fr) minmax(0, 3.2fr) minmax(0, 3.8fr);
 }
-.current { min-height: 3.6rem; font-size: 1.1rem; display: flex; gap: .6rem; align-items: center; margin-bottom: .6rem; }
+.current { min-height: 3.6rem; font-size: 1.25rem; display: flex; gap: .6rem; align-items: center; margin-bottom: .6rem; }
 .current b { white-space: nowrap; }
 #progress { margin: 0 0 .6rem; color: var(--soft); font-variant-numeric: tabular-nums; }
 #grid-wrap { position: relative; }
@@ -55,7 +57,7 @@ main {
 .cell.wrong { box-shadow: inset 0 0 0 3px var(--bad); }
 .cell.flag { box-shadow: inset 0 0 0 2px var(--doubt); }
 .cell span { transform: translateY(9%); font-family: var(--hand); font-size: 1.2em; font-weight: 700; }
-.cell i { position: absolute; top: 4%; left: 6%; font-style: normal; line-height: 1; font-size: max(8px, calc(24cqw / var(--w))); font-weight: 400; }
+.cell i { position: absolute; top: 4%; left: 6%; font-style: normal; line-height: 1; font-size: max(9px, calc(26cqw / var(--w))); font-weight: 400; }
 #keys { position: absolute; width: 1px; height: 1px; opacity: 0; padding: 0; border: 0; font-size: 16px; pointer-events: none; }
 #grid-wrap:focus-within #grid { outline: 3px solid var(--accent); outline-offset: 2px; }
 .tools { display: flex; flex-wrap: wrap; gap: .4rem .5rem; align-items: center; margin-top: .9rem; }
