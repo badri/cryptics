@@ -2,8 +2,8 @@
   color-scheme: light dark;
   --paper: light-dark(#f5f1e6, #171614); --panel: light-dark(#fbf8f0, #201f1c); --ink: light-dark(#1a1917, #ebe6da); --soft: light-dark(#625d52, #a9a294); --line: light-dark(#cdc5b2, #413e37);
   --block: light-dark(#1a1917, #060605); --accent: light-dark(#0b6b5d, #63c7b4); --on-accent: light-dark(#ffffff, #08201b);
-  --cell: light-dark(#fffdf8, #2e2c28); --word: light-dark(#d3ebe5, #1f4d44); --cursor: light-dark(#f6c945, #e0b232); --cursor-ink: light-dark(#17211f, #17211f);
-  --pencil: light-dark(#3d6fb0, #93bdf2); --doubt: light-dark(#a2521d, #eba272); --bad: light-dark(#b3261e, #ff8f86);
+  --cell: light-dark(#fffdf8, #2e2c28); --word: light-dark(#d3ebe5, #1f4d44); --cursor: light-dark(#f6c945, #e0b232); --cursor-ink: #12358c;
+  --pen: light-dark(#1a3fae, #8db4ff); --pencil: light-dark(#77736a, #a39d90); --doubt: light-dark(#a2521d, #eba272); --bad: light-dark(#b3261e, #ff8f86);
   --news: "Times New Roman", Times, "Liberation Serif", serif;
   font: 18px/1.35 var(--news);
   --hand: "Own Hand", "Bradley Hand", "Segoe Print", "Chalkboard SE", "Comic Sans MS", cursive;
@@ -47,18 +47,19 @@ main {
 #grid { display: grid; gap: 1px; background: var(--block); border: 2px solid var(--block); user-select: none; container-type: inline-size; touch-action: manipulation; }
 .cell {
   position: relative; aspect-ratio: 1; background: var(--cell); display: grid; place-items: center;
-  font-size: calc(60cqw / var(--w)); font-weight: 600; text-transform: uppercase; line-height: 1; cursor: pointer;
+  font-size: calc(60cqw / var(--w)); font-weight: 700; color: var(--pen); text-transform: uppercase; line-height: 1; cursor: pointer;
 }
 .cell.block { background: var(--block); cursor: default; }
 .editing .cell.block { cursor: pointer; }
 .cell.word { background: var(--word); }
 .cell.cursor { background: var(--cursor); color: var(--cursor-ink) !important; }
-.cell.pencil { color: var(--pencil); font-weight: 500; }
-.cell.doubt { color: var(--doubt); font-weight: 400; font-style: italic; }
+.cell.pencil { color: var(--pencil); font-weight: 400; -webkit-text-stroke: 0; }
+.cell.doubt { color: var(--doubt); font-weight: 400; font-style: italic; -webkit-text-stroke: 0; }
 .cell.wrong { box-shadow: inset 0 0 0 3px var(--bad); }
 .cell.flag { box-shadow: inset 0 0 0 2px var(--doubt); }
-.cell span { transform: translateY(9%); font-family: var(--hand); font-size: 1.2em; font-size-adjust: cap-height .7; font-weight: 700; }
-.cell i { position: absolute; top: 4%; left: 6%; font-style: normal; line-height: 1; font-size: max(9px, calc(26cqw / var(--w))); font-weight: 400; }
+.cell span { transform: translateY(9%); font-family: var(--hand); font-size: 1.2em; font-size-adjust: cap-height .7; }
+.cell { -webkit-text-stroke: .035em; }          /* thicker than bold alone, like a felt pen */
+.cell i { color: var(--ink); -webkit-text-stroke: 0; position: absolute; top: 4%; left: 6%; font-style: normal; line-height: 1; font-size: max(9px, calc(26cqw / var(--w))); font-weight: 400; }
 #keys { position: absolute; width: 1px; height: 1px; opacity: 0; padding: 0; border: 0; font-size: 16px; pointer-events: none; }
 #grid-wrap:focus-within #grid { outline: 3px solid var(--accent); outline-offset: 2px; }
 .tools { display: flex; flex-wrap: wrap; gap: .4rem .5rem; align-items: center; margin-top: .9rem; }

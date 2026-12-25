@@ -22,7 +22,7 @@ One clue from the command line:
 
 ## What it does
 
-**Solve.** Open a `.puz` or `.ipuz` file, or copy a printed puzzle by drawing the blocks and pasting the clues. For any clue, ask for answers with their wordplay explained, or have your own answer explained. "Solve whole grid" combines every clue with the crossing letters. Letters you typed are kept; the solver's are pencilled in blue, or orange italics when it is guessing.
+**Solve.** Open a `.puz` or `.ipuz` file, or copy a printed puzzle by drawing the blocks and pasting the clues. For any clue, ask for answers with their wordplay explained, or have your own answer explained. "Solve whole grid" combines every clue with the crossing letters. Letters you typed are kept, in blue ink; the solver's are pencilled in grey, or orange italics when it is guessing.
 
 **Learn.** Puzzles lists every puzzle in `data/puzzles/`. Each has its own address, such as `http://localhost:8080/#hindu-14982`, to bookmark. Hint reveals a clue one step at a time: where the definition is, the type of clue, the definition, the signal word, a building block, and finally the answer. Hints come from the harvested blog notes; without a note they are the solver's own reading, and say so. Progress, hints used and time spent are saved for each puzzle in `data/progress/`. The clock stops when the page is hidden or untouched for five minutes.
 
