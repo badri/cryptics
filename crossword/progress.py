@@ -37,7 +37,15 @@ def identify(puzzle):
 def load(key):
     """The saved state, or None."""
     path = _path(SAVED, key, '.json')
-    return json.loads(path.read_text('utf-8')) if path.exists() else None
+    if not path.exists():
+        return None
+    state = json.loads(path.read_text('utf-8'))
+    source = _path(LIBRARY, key, '.ipuz')
+    if not state.get('solution') and source.exists():      # answers can arrive after play has begun
+        found = _read(source, source.stat().st_mtime)[0].solution
+        if found and [c == BLOCK for c in found] == [c == BLOCK for c in state['cells']]:
+            state['solution'] = found
+    return state
 
 
 def open_puzzle(key):

@@ -167,3 +167,22 @@ def test_progress_is_kept_and_never_overwritten_by_a_stale_tab(monkeypatch, tmp_
     assert not progress.save(dict(state, touched=9), 'two', 6)['conflict']
     with pytest.raises(ValueError):
         progress.load('../../etc/passwd')
+
+
+def test_matches_printed_clues_whatever_their_order():
+    from tools.import_pdf import clues, match
+    p = Puzzle(3, 3, ['', '', '', '', '#', '#', '', '', ''])
+    text = '1\u200d 2\u200d\nDOWN\n1 Second clue\nhere (3)\nACROSS\n2 Third (3)\n1 First (3)\n'
+    assert clues(text) == [(1, 'Second clue here (3)'), (2, 'Third (3)'), (1, 'First (3)')]
+    assert match(clues(text), p.slots()).keys() == {'1A', '1D', '2A'}
+    assert match([(1, 'Only one (3)')], p.slots()) is None
+
+
+def test_late_answers_reach_a_started_puzzle(monkeypatch, tmp_path):
+    from crossword import progress
+    monkeypatch.setattr(progress, 'SAVED', tmp_path / 's')
+    monkeypatch.setattr(progress, 'LIBRARY', tmp_path)
+    p = sample()
+    (tmp_path / 'hindu-1.ipuz').write_text(json.dumps(to_ipuz(p)), 'utf-8')
+    progress.save(dict(p.to_dict(), id='hindu-1', solution=None, touched=1), 'one', None)
+    assert progress.load('hindu-1')['solution'] == p.solution

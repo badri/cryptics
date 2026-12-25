@@ -574,7 +574,7 @@ $('paste-dialog').onclose = e => {
     // The server's copy wins if something else has saved since this browser last did
     const { state } = saved.id ? await api('progress', { id: saved.id }).catch(() => ({})) : {};
     if (state && state.touched > (saved.base || 0) && state.touched !== saved.touched) load({ ...state, base: state.touched }, 'solve');
-    else load(state ? { ...saved, base: state.touched } : saved, saved.mode);
+    else load(state ? { ...saved, base: state.touched, solution: saved.solution || state.solution } : saved, saved.mode);
     if (S.touched !== S.base) store();
   }
   else try { load((await api('sample', {})).puzzle, 'solve'); } catch (e) { say(e.message, true); }
