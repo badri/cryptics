@@ -1,11 +1,11 @@
 """Collect The Hindu clues from The Hindu Crossword Corner's public feed, for private testing.
 
-    python tools/harvest_hindu.py [--posts 400] [--start 1] [--split 2026-10-01]
+    python tools/harvest_hindu.py [--posts 400] [--split 2026-10-01]
 
 Writes data/harvest/hindu.csv, plus hindu_dev.csv (before the split date, learned from by
 build-data) and hindu_test.csv (kept back for scoring). All are git-ignored: the clues belong to their setters and
-the annotations to the bloggers, so keep them off public repositories. Pages are cached and
-requests are spaced out; please don't lower the delay.
+the annotations to the bloggers, so keep them off public repositories. Posts are kept, so
+a later run only fetches new ones, and requests are spaced out; please don't lower the delay.
 """
 import argparse
 import csv
@@ -23,13 +23,32 @@ FIELDS = ['clue', 'answer', 'definition', 'number', 'puzzle', 'date', 'setter', 
 
 
 def fetch(start):
-    path = OUT / 'pages' / f'{start:05}.json'
-    if not path.exists():
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with urllib.request.urlopen(FEED.format(n=PAGE, s=start), timeout=60) as r:
-            path.write_bytes(r.read())
-        time.sleep(DELAY)
-    return json.loads(path.read_text('utf-8'))['feed'].get('entry', [])
+    """Download one page of posts, newest first, and keep it."""
+    with urllib.request.urlopen(FEED.format(n=PAGE, s=start), timeout=60) as r:
+        blob = r.read()
+    entries = json.loads(blob)['feed'].get('entry', [])
+    if entries:
+        folder = OUT / 'pages'
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / f"{entries[0]['published']['$t'][:10]}-{start:05}.json").write_bytes(blob)
+    time.sleep(DELAY)
+    return entries
+
+
+def collect(wanted):
+    """Every post kept so far, plus newer ones, plus older ones until there are `wanted`."""
+    known = {}
+    for path in sorted((OUT / 'pages').glob('*.json'), key=lambda p: p.stat().st_mtime):
+        known.update((e['id']['$t'], e) for e in json.loads(path.read_text('utf-8'))['feed'].get('entry', []))
+    start, had = 1, set(known)
+    while entries := fetch(start):                      # newer posts, until one we already have
+        known.update((e['id']['$t'], e) for e in entries)
+        start += PAGE
+        if had & {e['id']['$t'] for e in entries} or not had and len(known) >= wanted:
+            break
+    while len(known) < wanted and (entries := fetch(len(known) + 1)):
+        known.update((e['id']['$t'], e) for e in entries)
+    return sorted(known.values(), key=lambda e: e['published']['$t'], reverse=True)
 
 
 def lines(markup):
@@ -119,12 +138,9 @@ def parse(entry):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--posts', type=int, default=400)
-    ap.add_argument('--start', type=int, default=1)
     ap.add_argument('--split', default='2026-10-01')
     a = ap.parse_args()
-    rows = []
-    for s in range(a.start, a.start + a.posts, PAGE):
-        rows += [r for e in fetch(s) for r in parse(e)]
+    rows = [r for e in collect(a.posts) for r in parse(e)]
     OUT.mkdir(parents=True, exist_ok=True)
     for name, part in (('hindu', rows), ('hindu_dev', [r for r in rows if r['date'] < a.split]),
                        ('hindu_test', [r for r in rows if r['date'] >= a.split])):

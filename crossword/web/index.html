@@ -14,6 +14,7 @@
   </div>
   <input id="title" aria-label="Puzzle title" placeholder="Untitled puzzle" autocomplete="off">
   <div class="files">
+    <button id="library" class="primary">Puzzles</button>
     <button id="new">New</button>
     <button id="open">Open</button>
     <button id="sample">Sample</button>
@@ -26,12 +27,13 @@
 <main>
   <section class="board" aria-label="Grid">
     <div id="current" class="current"></div>
+    <p id="progress" class="solve-only"></p>
     <div id="grid-wrap">
       <div id="grid"></div>
       <input id="keys" aria-label="Grid letters" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false">
     </div>
     <div class="tools solve-only">
-      <button id="solve-grid" class="primary">Solve whole grid</button>
+      <button id="solve-grid">Solve whole grid</button>
       <button id="check-letters">Check letters</button>
       <button id="clear-pencil">Clear pencilled</button>
       <button id="clear-all">Clear all</button>
@@ -62,6 +64,15 @@
 
   <section class="helper" aria-label="Help with this clue" id="helper"></section>
 </main>
+
+<dialog id="library-dialog">
+  <form method="dialog">
+    <h2>Puzzles</h2>
+    <label class="find">Find by number, date or setter <input id="library-find" type="search" autocomplete="off"></label>
+    <ul id="library-list"></ul>
+    <menu><button value="cancel">Close</button></menu>
+  </form>
+</dialog>
 
 <dialog id="new-dialog">
   <form method="dialog">

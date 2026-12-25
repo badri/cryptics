@@ -3,8 +3,9 @@ import json
 import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import urlsplit
 
-from . import engine, fill, grid, setter
+from . import engine, fill, grid, hints, progress, setter
 from .clue import parse_clue, parse_lengths
 from .gridsolve import GridSolver, make_pool
 from .lexicon import get_lexicon
@@ -79,7 +80,17 @@ def api_template(d):
     return dict(puzzle=p.to_dict())
 
 
+def api_hints(d):
+    answer = letters(str(d.get('answer') or ''))
+    return hints.hints(str(d['text']), parse_lengths(str(d.get('enum', ''))) or None, answer)
+
+
 API = {
+    'hints': api_hints,
+    'library': lambda d: dict(puzzles=progress.library()),
+    'open': lambda d: dict(puzzle=progress.open_puzzle(d['id'])),
+    'progress': lambda d: dict(state=progress.load(d['id'])),
+    'save': lambda d: progress.save(d['state'], str(d['tab']), d.get('base')),
     'clue': api_clue,
     'explain': api_explain,
     'test': api_test,
@@ -119,13 +130,17 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         name = self.path.removeprefix('/api/')
+        origin = self.headers.get('Origin')
+        if origin and urlsplit(origin).netloc != self.headers.get('Host'):
+            return self.send(403, dict(error='Requests from other sites are not allowed'))
         try:
             size = int(self.headers.get('Content-Length', 0))
             if size > MAX_BODY:
                 return self.send(413, dict(error='That file is too large'))
             body = self.rfile.read(size)
             if name == 'import':
-                return self.send(200, dict(puzzle=self.load(body).to_dict()))
+                p = self.load(body)
+                return self.send(200, dict(puzzle=dict(p.to_dict(), id=progress.identify(p))))
             d = json.loads(body or b'{}')
             if name == 'solve-grid':
                 return self.solve_grid(d)
